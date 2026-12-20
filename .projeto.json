@@ -1,0 +1,7 @@
+{
+  "nome": "[NOME_DO_PROJETO]",
+  "supabase": true,
+  "responsivo": true,
+  "adrRigido": true,
+  "e2e": false
+}

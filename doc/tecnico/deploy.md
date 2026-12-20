@@ -1,0 +1,34 @@
+# Deploy na Vercel
+
+Nenhum segredo entra no repositório: ele fica no painel da Vercel.
+
+## Primeira vez
+
+1. Na Vercel, importe o repositório. O framework é detectado, e o build é `pnpm build`.
+2. Em Settings > Git, confira que a branch de produção é a `main`. A `dev` e os PRs ganham endereço
+   de prévia.
+3. Em Settings > Environment Variables, crie cada variável do `.env.example`. Marque como sensível a
+   que não começa com `NEXT_PUBLIC_`, e use valores diferentes em Production e Preview.
+4. Publique e abra a página inicial.
+5. Domínio próprio: Settings > Domains, e aponte o DNS como a tela pedir.
+<!-- modulo:supabase -->
+
+## Supabase remoto
+
+1. Crie o projeto em [supabase.com](https://supabase.com), na região mais perto do público.
+2. Ligue o repositório ao projeto: `pnpm exec supabase link`.
+3. Confira o que vai mudar: `pnpm exec supabase db push --dry-run`. Depois aplique com
+   `pnpm exec supabase db push`. **Quem roda é você**: a IA é bloqueada neste comando.
+4. Em Authentication, ligue a confirmação de e-mail, configure um SMTP próprio e ponha o domínio do
+   site em Site URL e nos redirecionamentos.
+5. Copie a URL e a chave publishable para a Vercel. A chave secret não é usada pelo template.
+
+Migration vai antes do código que depende dela. Para remover uma coluna, publique primeiro o código
+que não a usa.
+<!-- /modulo:supabase -->
+
+## A cada entrega
+
+1. PR para a `dev`, CI verde, revisão.
+2. PR da `dev` para a `main`. O merge publica em produção.
+3. Deu errado: na Vercel, Deployments > a anterior > Instant Rollback. Depois corrija com calma.

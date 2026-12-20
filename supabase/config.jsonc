@@ -1,0 +1,44 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Só o que foge do padrão da CLI ou importa para a segurança. O resto usa o padrão dela:
+  // https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "template-next",
+
+  "api": {
+    "port": 54321,
+    "schemas": ["public", "graphql_public"],
+    "max_rows": 1000,
+    // Tabela nova só aparece na API com GRANT explícito na migration.
+    "auto_expose_new_tables": false,
+  },
+
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    // Tem de ser a mesma versão do projeto remoto.
+    "major_version": 17,
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] },
+  },
+
+  "studio": { "enabled": true, "port": 54323 },
+
+  // Caixa de e-mail local (nada é enviado de verdade): http://127.0.0.1:54324
+  "local_smtp": { "enabled": true, "port": 54324 },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://127.0.0.1:3000"],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      // No projeto remoto, ligue a confirmação de e-mail (doc/tecnico/deploy.md).
+      "enable_confirmations": false,
+    },
+  },
+}

@@ -1,0 +1,39 @@
+{
+  "files": [
+    "supabase",
+    "src/@supabase",
+    "src/proxy.ts",
+    "src/proxy.test.ts",
+    "doc/tecnico/rls-e-permissoes.md",
+    "doc/tecnico/modelagem-dados.md",
+    "scripts/gerar-tipos-banco.mjs",
+    "scripts/travas/check-migrations.mjs",
+    "scripts/travas/check-rls.mjs"
+  ],
+  "dependencies": ["@supabase/ssr", "@supabase/supabase-js"],
+  "devDependencies": ["supabase"],
+  "scripts": [
+    "db:start",
+    "db:stop",
+    "db:reset",
+    "db:status",
+    "db:migration",
+    "db:types",
+    "test:db"
+  ],
+  "ciJobs": ["banco"],
+  "envVars": ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"],
+  "gitignore": ["supabase/.branches/", "supabase/.temp/"],
+  "hooks": ["banco"],
+  "permissions": [
+    "Bash(pnpm db:start)",
+    "Bash(pnpm db:status)",
+    "Bash(pnpm db:types)",
+    "Bash(pnpm db:migration *)",
+    "Bash(supabase db push*)",
+    "Bash(pnpm exec supabase db push*)"
+  ],
+  "skills": ["nova-migration"],
+  "chave": "supabase",
+  "descricao": "Banco, login e RLS com Supabase"
+}

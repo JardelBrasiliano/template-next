@@ -1,0 +1,14 @@
+{
+  "files": ["scripts/travas/check-adr.mjs"],
+  "dependencies": [],
+  "devDependencies": [],
+  "scripts": [],
+  "ciJobs": [],
+  "envVars": [],
+  "gitignore": [],
+  "hooks": [],
+  "permissions": [],
+  "skills": [],
+  "chave": "adrRigido",
+  "descricao": "doc/tecnico/ só muda com ADR"
+}

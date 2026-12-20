@@ -1,0 +1,4 @@
+. "$(dirname "$0")/_carregar-node.sh"
+node scripts/rotacionar-progresso.mjs --stage
+node scripts/travas/todas.mjs
+pnpm exec lint-staged

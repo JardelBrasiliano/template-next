@@ -1,0 +1,44 @@
+{
+  "branchesProtegidas": ["main", "dev"],
+  "branchDeTrabalho": "dev",
+  "branchDeProducao": "main",
+  "docsTecnicos": "doc/tecnico/",
+  "adrs": "doc/tecnico/adr/",
+  "produto": {
+    "arquivos": ["doc/produto/produto.md", "doc/produto/mvp.md"],
+    "registro": "doc/produto/decisoes.md",
+    "skills": ["briefing"]
+  },
+  "specs": "^doc/specs/\\d{3}-[^/]+/spec\\.md$",
+  "contexto": {
+    "caminhos": [".claude/", ".mcp.json", "CLAUDE.md"],
+    "skills": ["contexto", "configurar"],
+    "porSkill": { "adr": [".claude/travas/travas.json"] }
+  },
+  "pastasSrc": [
+    "^$",
+    "^app(/(\\([a-z0-9-]+\\)|\\[+(\\.\\.\\.)?[a-zA-Z]+\\]+|@?[a-z0-9-]+))*$",
+    "^features/[a-z0-9-]+(/[A-Z]\\w*)?(/_components(/[A-Z]\\w*)?|/_hooks)?$",
+    "^components/[A-Z]\\w*(/_components/[A-Z]\\w*)?$",
+    "^services/[a-z0-9-]+$",
+    "^@design-system(/tokens|/(atoms|molecules|organisms|templates)(/[A-Z]\\w*)?)?$",
+    "^providers/[A-Z]\\w*$",
+    "^(hooks|utils|constants)$"
+  ],
+  "banco": {
+    "pastasSrc": ["^@supabase$"],
+    "historico": "supabase/migrations/",
+    "testes": "supabase/tests/database/",
+    "comandos": ["supabase db push", "supabase db reset --linked"]
+  },
+  "orcamento": {
+    "claudeMdLinhas": 80,
+    "descricaoCaracteres": 400,
+    "skillLinhas": 100,
+    "agenteLinhas": 60,
+    "referenciaLinhas": 200,
+    "progressoLinhas": 60,
+    "contextoFixoTokens": 3000,
+    "mcpAprovados": []
+  }
+}

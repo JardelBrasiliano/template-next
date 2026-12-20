@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+# Um push novo cancela a execução anterior da mesma branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Formato, lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # A versão do pnpm vem do campo packageManager do package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+        env:
+          HUSKY: 0
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  # As mesmas travas do pre-commit, no PR inteiro. É a barreira que o --no-verify não pula.
+  travas:
+    name: Travas do projeto
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/travas/todas.mjs --range "origin/${{ github.base_ref }}...HEAD"
+  # modulo:supabase
+
+  # Aplica as migrations num banco limpo, confere os tipos gerados e roda os testes pgTAP. Não usa
+  # segredo: as chaves do banco local são as de demonstração da CLI.
+  banco:
+    name: Banco, tipos e testes pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+        env:
+          HUSKY: 0
+      - name: Subir o banco e aplicar as migrations
+        run: pnpm exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime
+      - name: Conferir se os tipos gerados estão em dia
+        run: |
+          pnpm db:types
+          git diff --exit-code -- src/@supabase/database.types.ts || {
+            echo "::error::Tipos do banco desatualizados. Rode pnpm db:types e faça o commit junto com a migration."
+            exit 1
+          }
+      - name: Testes pgTAP
+        run: pnpm test:db
+  # /modulo:supabase

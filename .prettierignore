@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+src/styled-system/
+.next/
+coverage/
+supabase/.temp/
+supabase/.branches/
+# Markdown fica fora: o Prettier alinha tabela com espaços, e espaço também gasta token de contexto.
+*.md

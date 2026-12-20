@@ -1,0 +1,39 @@
+# Dependências
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Panda CSS (gerado por `panda codegen`)
+src/styled-system/
+src/styled-system-studio/
+
+# Testes
+coverage/
+.vitest/
+test-results/
+playwright-report/
+
+# Ambiente: só o exemplo entra no git
+.env*
+!.env.example
+
+# modulo:supabase
+supabase/.branches/
+supabase/.temp/
+# /modulo:supabase
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code: estado local e preferências pessoais
+.claude/estado/
+.claude/settings.local.json
