@@ -3,6 +3,7 @@ name: configurar
 description: Aplica o nome do projeto e liga ou desliga os módulos do template. Use uma vez, depois do /briefing inicial, ou para ligar o módulo e2e mais tarde. Não use para mudar regras nem skills (é /contexto).
 argument-hint: "[nome-do-projeto]"
 disable-model-invocation: true
+model: sonnet
 ---
 
 # configurar
@@ -21,5 +22,5 @@ disable-model-invocation: true
 6. Rode `pnpm lint`, `pnpm typecheck` e `pnpm test`. Falhou? Corrija antes de seguir.
 7. `LICENSE`: pergunte o nome do titular e troque `[NOME]` e `[ANO]`.
 8. Atualize `PROGRESS.md`: fase "MVP em construção", próximo passo
-   "rodar doc/produto/prompt-mvp.md". Rode `sai configurar`.
+   "colar doc/produto/prompt-mvp.md inteiro (ele começa com /implementar mvp)". Rode `sai configurar`.
 9. Commit: `chore: configura o projeto`. Diga o próximo passo.

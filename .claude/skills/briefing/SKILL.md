@@ -3,6 +3,8 @@ name: briefing
 description: Discute o produto ou uma funcionalidade com rigor antes de existir código, e registra objetivo, KPIs, MVP e decisões. Use para ideia nova, item do roadmap ou mudança de escopo. Não use para algo pequeno e já decidido (é /spec).
 argument-hint: "[ideia ou item do roadmap]"
 disable-model-invocation: true
+model: opus
+effort: high
 ---
 
 # briefing
