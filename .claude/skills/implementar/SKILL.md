@@ -3,6 +3,7 @@ name: implementar
 description: Constrói specs aprovadas do começo ao fim, com plano, testes, revisão e um commit por tarefa. Use com mvp, para todas as do MVP em ordem, ou com o número de uma spec. Não use para spec em rascunho nem para ajuste avulso.
 argument-hint: "[mvp | NNN]"
 disable-model-invocation: true
+model: sonnet
 hooks:
   Stop:
     - hooks:
@@ -13,7 +14,9 @@ hooks:
 
 # implementar
 
-Alvo: `$ARGUMENTS`. Você coordena: os agentes leem e escrevem, e você guarda só os resumos.
+Pedido: `$ARGUMENTS`. A primeira palavra é o alvo (`mvp` ou `NNN`); o resto, se houver, são
+instruções do dono para esta execução e valem junto com a spec, sem ampliar o escopo. Você coordena: os
+agentes leem e escrevem, e você guarda só os resumos.
 
 ## Preparação
 

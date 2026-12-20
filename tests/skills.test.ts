@@ -34,6 +34,7 @@ describe.each(skills)('skill $nome', ({ nome, pasta }) => {
   it('tem nome igual ao da pasta e descrição com quando usar e quando não usar', () => {
     expect(campo(texto, 'name')).toBe(nome)
     expect(campo(texto, 'description')).toMatch(/\bUse\b.*\b[Nn]ão (use|corrige)\b/)
+    expect(campo(texto, 'model')).toMatch(/^(opus|sonnet|haiku|inherit|)$/)
   })
 
   it('só cita arquivo que existe', () => {

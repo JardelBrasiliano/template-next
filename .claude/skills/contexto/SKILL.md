@@ -27,6 +27,7 @@ Cada linha daqui é lida em toda sessão, por todo mundo. Pedido: `$ARGUMENTS`
   `orcamento.mcpAprovados`, em `.claude/travas/travas.json`.
 - Mudar limite ou afrouxar trava só com pedido explícito do dono, e com ADR.
 - Skill nova: descrição com quando usar e quando não usar, `SKILL.md` só com o roteiro, detalhe em
-  `references/`, trabalho mecânico em `scripts/`.
+  `references/`, trabalho mecânico em `scripts/`. Etapa que pede julgamento leva `model: opus`; a
+  mecânica, `model: sonnet`. O campo só vale quando o dono digita o comando.
 - Mudar o `CLAUDE.md` no meio de uma sessão invalida o cache de prompt: a próxima resposta sai mais
   cara. Avise, e prefira fazer isso no fim.

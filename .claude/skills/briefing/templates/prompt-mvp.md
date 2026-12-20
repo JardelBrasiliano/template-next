@@ -1,10 +1,6 @@
-# Superprompt do MVP
-
-> Cole no Claude Code, na branch `mvp`, depois do `/configurar`.
+/implementar mvp
 
 Construa o MVP de **[NOME_DO_PRODUTO]**: [a visão, em uma frase].
-
-Rode `/implementar mvp` e siga a skill até o fim.
 
 - **Ordem e escopo:** `doc/produto/mvp.md`. Não construa nada fora dele.
 - **Regras de negócio:** [RNxx que as specs citam, com os valores exatos].
