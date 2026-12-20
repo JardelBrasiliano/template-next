@@ -11,7 +11,8 @@ Precisa de Node 22 ou mais novo, pnpm, `gh` e Claude Code. Docker, para o banco 
 2. `cd meu-app && pnpm install && claude`
 3. `/briefing`: descreva a ideia, mande prints e links, responda às perguntas.
 4. `/configurar`: aplica o que o briefing decidiu.
-5. Cole `doc/produto/prompt-mvp.md` no Claude Code: ele constrói o MVP.
+5. Cole o `doc/produto/prompt-mvp.md` inteiro no Claude Code. Ele começa com `/implementar mvp`, e
+   colar é o próprio comando.
 6. `pnpm dev` e abra http://localhost:3000.
 <!-- modulo:supabase -->
 
@@ -21,15 +22,18 @@ Com o banco: `pnpm db:start`, copie `.env.example` para `.env.development.local`
 
 ## No dia a dia
 
-| Quero... | Use |
-| --- | --- |
-| Discutir uma ideia nova ou um item do roadmap | `/briefing <ideia>` |
-| Descrever algo pequeno já decidido | `/spec <funcionalidade>` |
-| Planejar uma spec | `/plano NNN` |
-| Construir | `/implementar NNN` |
-| Revisar antes do PR | `/auditar` |
-| Saber onde parei | `/retomar` |
-| Registrar uma decisão técnica | `/adr` |
+| Quero... | Use | Modelo |
+| --- | --- | --- |
+| Discutir uma ideia nova ou um item do roadmap | `/briefing <ideia>` | Opus |
+| Descrever algo pequeno já decidido | `/spec <funcionalidade>` | Sonnet |
+| Planejar uma spec | `/plano NNN` | Opus |
+| Construir | `/implementar NNN` | Sonnet |
+| Revisar antes do PR | `/auditar` | Opus |
+| Saber onde parei | `/retomar` | Sonnet |
+| Registrar uma decisão técnica | `/adr` | Opus |
+
+Os comandos já trocam de modelo sozinhos, mas só no turno em que você os digita. Numa conversa longa,
+como a do `/briefing`, abra a sessão no mesmo modelo (`/model opus`). Os agentes têm modelo próprio.
 
 O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só recebe PR da `dev`.
 

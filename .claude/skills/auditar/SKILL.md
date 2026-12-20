@@ -4,6 +4,7 @@ description: Audita o diff da branch contra as regras de doc/tecnico/ e devolve 
 argument-hint: "[branch base, padrão dev]"
 context: fork
 background: false
+model: opus
 ---
 
 # auditar

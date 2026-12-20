@@ -2,6 +2,7 @@
 name: plano
 description: Transforma uma spec aprovada em plano.md, com tarefas pequenas, testes e assinaturas, para quem nunca viu o código. Use quando há spec aprovada sem plano, ou quando o pedido cita o número de uma spec para planejar. Não use sem spec (é /spec) nem para mudança de um arquivo só.
 argument-hint: "[NNN]"
+model: opus
 ---
 
 # plano
