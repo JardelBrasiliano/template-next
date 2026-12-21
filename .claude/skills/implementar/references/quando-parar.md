@@ -7,6 +7,7 @@ Pare na hora, sem tentar um atalho, quando:
 | O mesmo check falha após 2 voltas | o erro, o que foi tentado, a sua hipótese |
 | Precisa de segredo, conta ou chave | o nome da variável, onde obter, onde colocar |
 | A spec não decide algo que muda o resultado | as opções, com consequência e recomendação |
+| O visual da primeira tela ainda não foi aprovado | as fotos e o endereço da tela |
 | Mudança destrutiva de dado (apagar ou renomear coluna, limpar tabela) | o que se perde e como voltar |
 | Dependência nova | o pacote, o motivo e `/dependencia <pacote>` |
 | Algo fora do escopo, mas necessário | por que é necessário, e o menor caminho |
@@ -28,5 +29,5 @@ documentação responde.
 
 3. Faça uma pergunta só, com a recomendação.
 
-No modo `mvp`, uma spec travada só para as que dependem dela. Se a próxima é independente, pergunte se
-deve seguir com ela.
+No modo `mvp`, uma spec travada só para as que dependem dela. Se a próxima é independente, diga ao dono
+que dá para seguir com `/implementar NNN` em outra sessão.

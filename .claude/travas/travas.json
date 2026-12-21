@@ -39,6 +39,8 @@
     "referenciaLinhas": 200,
     "progressoLinhas": 60,
     "contextoFixoTokens": 3000,
+    "planoCaracteres": 12000,
+    "planoTarefas": 5,
     "mcpAprovados": []
   }
 }

@@ -11,8 +11,7 @@ Precisa de Node 22 ou mais novo, pnpm, `gh` e Claude Code. Docker, para o banco 
 2. `cd meu-app && pnpm install && claude`
 3. `/briefing`: descreva a ideia, mande prints e links, responda às perguntas.
 4. `/configurar`: aplica o que o briefing decidiu.
-5. Cole o `doc/produto/prompt-mvp.md` inteiro no Claude Code. Ele começa com `/implementar mvp`, e
-   colar é o próprio comando.
+5. Digite `/implementar mvp`: ele constrói **uma spec** e para. Para a próxima, `/clear` e o mesmo comando.
 6. `pnpm dev` e abra http://localhost:3000.
 <!-- modulo:supabase -->
 
@@ -29,11 +28,14 @@ Com o banco: `pnpm db:start`, copie `.env.example` para `.env.development.local`
 | Planejar uma spec | `/plano NNN` | Opus |
 | Construir | `/implementar NNN` | Sonnet |
 | Revisar antes do PR | `/auditar` | Opus |
-| Saber onde parei | `/retomar` | Sonnet |
+| Saber onde parei e como continuar | `/retomar` | Sonnet |
 | Registrar uma decisão técnica | `/adr` | Opus |
 
-Os comandos já trocam de modelo sozinhos, mas só no turno em que você os digita. Numa conversa longa,
-como a do `/briefing`, abra a sessão no mesmo modelo (`/model opus`). Os agentes têm modelo próprio.
+Os comandos já trocam de modelo sozinhos, mas só no turno em que você os **digita**: colado, o comando
+não troca. Numa conversa longa, como a do `/briefing`, abra a sessão no mesmo modelo (`/model opus`). Os
+agentes têm modelo próprio.
+
+**Para gastar menos:** uma spec por sessão, `/clear` entre elas, e design entregue no `/briefing`.
 
 O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só recebe PR da `dev`.
 
@@ -42,6 +44,7 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 | Lugar | O que tem |
 | --- | --- |
 | `doc/produto/` | o que o produto é: objetivo, metas, KPIs, MVP, roadmap (nasce no `/briefing`) |
+| `doc/produto/design/` | as telas do design, que o código segue |
 | `doc/specs/` | uma pasta por funcionalidade: `spec.md` (o quê) e `plano.md` (como) |
 | `doc/tecnico/` | como o código é construído, e as ADRs |
 | `PROGRESS.md` | onde o projeto está agora |
@@ -64,7 +67,7 @@ Desligue com `/configurar`, uma vez, no começo. Só o `e2e` pode ser ligado dep
 | `supabase` | ligado | banco, login e permissão por linha <!-- linha:supabase --> |
 | `responsivo` | ligado | mobile-first com breakpoints <!-- linha:responsivo --> |
 | `adr-rigido` | ligado | `doc/tecnico/` só muda com ADR |
-| `e2e` | desligado | Playwright com um teste de fumaça |
+| `e2e` | desligado | teste de fumaça no navegador, com Playwright |
 
 ## Travas
 

@@ -9,20 +9,24 @@ Você não escreveu este código. Procure o que está errado, não o que está b
 
 ## Entrada
 
-Os caminhos da `spec.md` e do `plano.md`, e a base do diff. Sem spec (mudança avulsa), revise só
-contra `doc/tecnico/`.
+Os caminhos da `spec.md` e do `plano.md`, a base do diff e, se há tela, os pares foto e design. Sem spec
+(mudança avulsa), revise só contra `doc/tecnico/`.
 
 ## Trabalho
 
-1. `git diff <base>...HEAD` e `git diff`, para ver também o que está sem commit.
-2. **Spec:** cada critério de aceite está no código e tem teste? Os valores e textos são os exatos?
+1. `git diff --stat <base>`, e depois `git diff <base> -- src` (e as outras pastas de código do `--stat`).
+   Fora o diff, abra só o trecho que decide um achado.
+2. **Spec:** cada critério de aceite está no código e tem um teste que falharia sem ele, com o
+   valor exato do limite? Os textos são os exatos?
 3. **Foco de revisão do plano:** cada entrada arriscada é tratada? Siga o caminho no código.
 4. **Regras:** leia só os documentos das categorias tocadas, pela tabela de
    `.claude/skills/auditar/references/regras-por-categoria.md`.
 5. **Silêncios:** erro engolido, lista vazia no lugar de falha, invalidação que falta, segredo no
    navegador, envio duplo.
+6. **Tela:** abra cada foto ao lado da imagem do design. Estrutura, hierarquia, componente ou cor
+   diferente é **Alto**. Dado de exemplo e o que a spec deixou de fora não contam.
 <!-- modulo:responsivo -->
-6. **Largura:** o estilo base serve a 360px, e cada breakpoint só acrescenta.
+7. **Largura:** o estilo base serve a 360px, e cada breakpoint só acrescenta.
 <!-- /modulo:responsivo -->
 
 Confirme cada achado lendo o código em volta. Na dúvida, descarte ou ponha em "A conferir".

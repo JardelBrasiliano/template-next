@@ -1,7 +1,8 @@
 // Leitura comum das specs, usada por proxima-spec.mjs e marcar-status.mjs.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { basename } from 'node:path'
 
-const PLANO_VAZIO = '### Tarefa 1: nome'
+const PLANO_VAZIO = /^### Tarefa 1: nome$/m
 
 export function acharSpec(numero) {
   const pasta = readdirSync('doc/specs').find((nome) => nome.startsWith(`${numero}-`))
@@ -9,7 +10,7 @@ export function acharSpec(numero) {
   const spec = `doc/specs/${pasta}/spec.md`
   const plano = `doc/specs/${pasta}/plano.md`
   const status = /^status:\s*(.+)$/m.exec(readFileSync(spec, 'utf8'))?.[1].trim() ?? '?'
-  const temPlano = existsSync(plano) && !readFileSync(plano, 'utf8').includes(PLANO_VAZIO)
+  const temPlano = existsSync(plano) && !PLANO_VAZIO.test(readFileSync(plano, 'utf8'))
   return { numero, spec, plano, status, temPlano }
 }
 
@@ -20,4 +21,26 @@ export function ordemDoMvp() {
   return [...readFileSync(arquivo, 'utf8').matchAll(/^\|\s*\d+\s*\|\s*`?(\d{3})-/gm)].map(
     ([, numero]) => numero,
   )
+}
+
+/**
+ * Spec de tela só é aprovada com o design ligado a ela, ou com o dono ciente de que não há.
+ * Devolve o que falta, ou null.
+ */
+export function faltaNasTelas(textoSpec) {
+  const secao = textoSpec.split(/^## Telas de referência\s*$/m)[1]?.split(/^## /m)[0]
+  if (secao === undefined) return 'não tem a seção "Telas de referência"'
+  if (secao.includes('[PREENCHER')) return 'está com "Telas de referência" por preencher'
+  if (/\[SEM DESIGN\]|^Nenhuma tela\b/m.test(secao)) return null
+  const imagens = secao.match(/[\w./-]+\.(?:png|jpe?g|webp)/g) ?? []
+  if (imagens.length === 0)
+    return 'não liga nenhuma imagem do design. Sem design, escreva [SEM DESIGN]; sem tela, "Nenhuma tela"'
+  const pasta = 'doc/produto/design'
+  const guardadas = new Set(
+    existsSync(pasta)
+      ? readdirSync(pasta, { recursive: true, encoding: 'utf8' }).map((nome) => basename(nome))
+      : [],
+  )
+  const perdida = imagens.find((imagem) => !guardadas.has(basename(imagem)))
+  return perdida ? `cita ${perdida}, que não está em ${pasta}/` : null
 }

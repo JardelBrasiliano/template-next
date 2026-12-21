@@ -23,6 +23,12 @@ RNxx citadas de `doc/produto/produto.md`, com os valores exatos.
 
 O que é lido e gravado, com nome e formato. "Nenhum" se não mexe em dado.
 
+## Telas de referência
+
+[PREENCHER: a rota e as imagens de `doc/produto/design/telas/` que valem para ela, uma por linha. O que a
+imagem mostra e a spec não pede fica de fora. Sem design, `[SEM DESIGN]` e o que o dono decidiu. Sem tela,
+"Nenhuma tela".]
+
 ## Critérios de aceite
 
 - [ ] CA1. Dado ..., quando ..., então ...

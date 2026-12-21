@@ -1,11 +1,10 @@
-/implementar mvp
+# Cuidados do MVP
 
-Construa o MVP de **[NOME_DO_PRODUTO]**: [a visão, em uma frase].
+> Lido pelo `/implementar mvp` no começo de cada spec. Não precisa colar: digite o comando.
 
-- **Ordem e escopo:** `doc/produto/mvp.md`. Não construa nada fora dele.
-- **Regras de negócio:** [RNxx que as specs citam, com os valores exatos].
-- **Cuidados deste produto:** [até 5: o risco principal, o dado sensível, a integração frágil].
-- **Aparência:** [tokens, referência ou "neutra, do template"].
-- **Pare e me pergunte** se precisar de segredo, de decisão que a spec não traz ou de algo fora do MVP.
+**[NOME_DO_PRODUTO]:** [a visão, em uma frase].
 
-No fim: o que foi entregue, o que testar à mão, os riscos e os comandos para eu enviar e abrir o PR.
+- **Regras que mais pesam:** [até 5 RNxx, sem copiar o texto: ele vem de `produto.md`].
+- **Cuidados:** [até 5: o risco principal, o dado sensível, a integração frágil].
+- **Aparência:** `doc/produto/design/telas.md` [ou "neutra, do template"].
+- **Dado de teste:** [o que pode e o que não pode aparecer].
