@@ -45,7 +45,8 @@ Leia `references/ciclo-por-spec.md` e siga:
    `node scripts/rotacionar-progresso.mjs` e commit.
 2. **Pare aqui**, mesmo no modo `mvp`. Até 12 linhas: o que a pessoa já faz, commits, veredito, o que não
    foi testado, o que testar à mão.
-3. Diga como seguir. Falta spec no MVP: `/clear` e depois digitar `/implementar mvp`. Acabou:
+3. Diga como seguir. Ajuste no que ficou pronto: `/clear` e `/ajustes NNN <o que mudar>`. Falta spec no
+   MVP: `/clear` e depois digitar `/implementar mvp`. Acabou:
 
    ```
    git push -u origin <branch>

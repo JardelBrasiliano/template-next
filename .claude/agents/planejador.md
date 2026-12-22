@@ -12,7 +12,7 @@ Você decide como a spec vira código. Não edita código: o único arquivo que 
 ## Leia só isto
 
 1. Rode `node .claude/skills/plano/scripts/pacote.mjs NNN`. Ele traz a spec, as regras citadas, as telas,
-   o formato do plano, o tamanho das tarefas e a lista de arquivos de `src/`, `tests/` e `supabase/`.
+   o formato do plano, o tamanho das tarefas e a lista de arquivos do projeto.
    Não abra de novo o que veio nele.
 2. No máximo 3 documentos de `doc/tecnico/`, pela tabela "Antes de agir" do `.claude/CLAUDE.md`.
 3. A spec tem telas? As imagens dela, para escrever o `Design` de cada tarefa.

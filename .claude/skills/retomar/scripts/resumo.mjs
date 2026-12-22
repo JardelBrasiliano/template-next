@@ -42,6 +42,18 @@ console.log(
 console.log(`Bloqueio: ${campo('Bloqueio')}`)
 console.log(`Próximo passo: ${campo('Próximo passo')}`)
 
+// Rodada de ajustes aberta vem antes: é o que estava em andamento.
+const comAjuste = specs.find((nome) => {
+  const arquivo = `doc/specs/${nome}/ajustes.md`
+  return existsSync(arquivo) && /^- \[ \] Feita/m.test(readFileSync(arquivo, 'utf8'))
+})
+if (comAjuste) {
+  const numero = comAjuste.slice(0, 3)
+  console.log(`Parou em: ajustes da spec ${numero}, rodada aberta`)
+  console.log(`Para continuar: /clear e depois /ajustes ${numero}`)
+  process.exit(0)
+}
+
 // A spec do ponto de parada: a aprovada com tarefa feita, ou a próxima aprovada na ordem do MVP.
 const numeros = [...new Set([...ordemDoMvp(), ...specs.map((nome) => nome.slice(0, 3)).sort()])]
 const abertas = numeros

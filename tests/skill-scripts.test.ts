@@ -201,3 +201,68 @@ describe('pacote.mjs', () => {
     expect(texto).not.toContain('index.test.tsx')
   })
 })
+
+describe('ajustes.mjs', () => {
+  const AJUSTES = 'doc/specs/904-ajustes/ajustes.md'
+  const ajustes = (...args: string[]): Saida =>
+    repo.node('.claude/skills/ajustes/scripts/ajustes.mjs', ['904', ...args])
+  const estado = (): { pendente: null | number; problemas: string[] } =>
+    JSON.parse(ajustes().texto) as { pendente: null | number; problemas: string[] }
+  const rodada = (itens: string[]): void =>
+    repo.gravar(
+      AJUSTES,
+      `# Ajustes da spec 904\n\n## Rodada 1: 2026-01-02\n\n- [ ] Feita\n\n${itens.join('\n')}\n`,
+    )
+
+  beforeAll(() => {
+    repo.commit('chore: antes da spec')
+    repo.gravar('doc/specs/904-ajustes/spec.md', spec('concluída', TELAS))
+    repo.gravar('doc/specs/904-ajustes/plano.md', PLANO)
+    repo.commit('docs(specs): plano 904')
+    repo.gravar('src/features/pedidos/Pedidos/_hooks/usePedido.ts', 'x')
+    repo.commit('feat: pedidos')
+  })
+
+  it('abre a rodada e aponta o que falta preencher', () => {
+    expect(estado().pendente).toBeNull()
+    expect(ajustes('nova').codigo).toBe(0)
+
+    expect(estado().pendente).toBe(1)
+    expect(estado().problemas.join()).toContain('por preencher')
+    expect(ajustes('nova').erro).toContain('ainda não foi feita')
+  })
+
+  it('recusa mais de 5 itens e imagem que não existe', () => {
+    rodada(['1. a', '2. b', '3. c', '4. d', '5. e', '6. f'])
+    expect(estado().problemas.join()).toContain('o limite é 5')
+
+    rodada(['1. **Selo:** maior · Design: `doc/produto/design/telas/99-some.png`'])
+    expect(estado().problemas.join()).toContain('99-some.png, que não existe')
+    expect(ajustes('pacote', '1').codigo).toBe(1)
+  })
+
+  it('monta o pacote com a spec, a rodada e os arquivos que a spec mudou', () => {
+    rodada([`1. **Selo:** maior · Design: \`${PNG}\``, '2. **Rodapé:** os dois'])
+    expect(estado().problemas).toEqual([])
+
+    const { texto } = ajustes('pacote', '1')
+
+    expect(texto).toContain('CA3. Três')
+    expect(texto).not.toContain('segredo do histórico')
+    expect(texto).toContain('src/features/pedidos/Pedidos/_hooks/usePedido.ts')
+    expect(texto).toContain('2. **Rodapé:** os dois')
+  })
+
+  it('o /retomar aponta a rodada aberta, e --feita a fecha', () => {
+    const resumo = (): string => repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto
+
+    expect(resumo()).toContain('ajustes da spec 904')
+    expect(resumo()).toContain('/ajustes 904')
+
+    expect(ajustes('--feita', '1').codigo).toBe(0)
+
+    expect(estado().pendente).toBeNull()
+    expect(resumo()).not.toContain('/ajustes 904')
+    expect(ajustes('nova').texto).toContain('Rodada 2')
+  })
+})

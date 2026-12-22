@@ -7,7 +7,10 @@ import { basename, dirname } from 'node:path'
 import { acharSpec, corpoDaSpec, regrasCitadas } from '../../implementar/scripts/specs.mjs'
 
 const ARVORE_MAX = 8000
-const PASTAS = ['src', 'tests', 'supabase']
+const PASTAS = ['src', 'tests']
+// modulo:supabase
+PASTAS.push('supabase')
+// /modulo:supabase
 // Arquivo que toda pasta tem não diz nada ao planejador; o teste vem junto do código.
 const OBVIO = /^(index\.tsx?|styles\.ts|recipe\.ts|\.gitkeep)$|\.test\.tsx?$/
 

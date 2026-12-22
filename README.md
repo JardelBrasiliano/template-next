@@ -27,6 +27,7 @@ Com o banco: `pnpm db:start`, copie `.env.example` para `.env.development.local`
 | Descrever algo pequeno já decidido | `/spec <funcionalidade>` | Sonnet |
 | Planejar uma spec | `/plano NNN` | Opus |
 | Construir | `/implementar NNN` | Sonnet |
+| Ajustar o que ficou pronto | `/ajustes NNN <o que mudar>` | Sonnet |
 | Revisar antes do PR | `/auditar` | Opus |
 | Saber onde parei e como continuar | `/retomar` | Sonnet |
 | Registrar uma decisão técnica | `/adr` | Opus |
@@ -35,7 +36,8 @@ Os comandos já trocam de modelo sozinhos, mas só no turno em que você os **di
 não troca. Numa conversa longa, como a do `/briefing`, abra a sessão no mesmo modelo (`/model opus`). Os
 agentes têm modelo próprio.
 
-**Para gastar menos:** uma spec por sessão, `/clear` entre elas, e design entregue no `/briefing`.
+**Para gastar menos:** uma spec por sessão, `/clear` entre elas, design entregue no `/briefing`, e o
+feedback sobre o que ficou pronto pelo `/ajustes`, numa sessão nova.
 
 O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só recebe PR da `dev`.
 

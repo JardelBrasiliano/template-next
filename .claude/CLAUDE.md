@@ -60,6 +60,7 @@ linha da tabela.
 | Spec aprovada sem plano | `plano` |
 | Ideia que precisa de "vale a pena?" | sugira `/briefing` |
 | Construir | sugira `/implementar NNN` |
+| Feedback do dono sobre spec pronta | sugira `/ajustes NNN` |
 | Símbolo exportado criado ou alterado | `tsdoc` |
 | Decisão ou regra técnica | `adr` |
 | Tabela, coluna ou policy | `nova-migration` <!-- linha:supabase --> |

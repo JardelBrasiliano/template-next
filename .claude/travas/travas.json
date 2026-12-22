@@ -41,6 +41,7 @@
     "contextoFixoTokens": 3000,
     "planoCaracteres": 12000,
     "planoTarefas": 5,
+    "ajustesItens": 5,
     "mcpAprovados": []
   }
 }
