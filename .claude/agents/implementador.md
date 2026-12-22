@@ -15,7 +15,15 @@ Um comando `node .claude/skills/implementar/scripts/bloco.mjs NNN N`. Rode-o: el
 a sua tarefa. Depois abra **só** os arquivos de `Ler` e os que vai alterar, todos em paralelo. Não abra o
 `plano.md` e não explore o repositório. Faltou uma assinatura? `grep` pelo nome exato.
 
-Numa volta de correção, a entrada é a lista de achados: abra só os arquivos citados.
+Numa rodada do `/ajustes`, a entrada é `node .claude/skills/ajustes/scripts/ajustes.mjs NNN pacote R`, que
+traz a spec, os itens e os arquivos que a spec mudou. Numa volta de correção, é a lista de achados: abra só
+os arquivos citados.
+
+## Leitura
+
+- Um arquivo por `Read`, vários em paralelo. Nada de `cat` em lote: saída acima de 30 KB é salva em disco
+  e lida de novo, e você paga duas vezes. Arquivo grande: `sed -n 'A,Bp'` na faixa que importa.
+- O design é a imagem PNG citada em `Design`. Não renderize o HTML do design nem tire foto dele.
 
 ## Ciclo
 

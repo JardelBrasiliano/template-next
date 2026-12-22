@@ -4,7 +4,7 @@ Passe caminhos e comandos aos agentes, nunca conteúdo colado. Guarde só o resu
 
 | Passo | Agente | Passe | Espere |
 | --- | --- | --- | --- |
-| Plano | `planejador` | caminho da `spec.md` e os cuidados do dono que valem para ela | tarefas, riscos, perguntas |
+| Plano | `planejador` | `node .claude/skills/plano/scripts/pacote.mjs NNN` e os cuidados do dono que valem para ela | tarefas, riscos, perguntas |
 | Tarefa N | `implementador` | `node .claude/skills/implementar/scripts/bloco.mjs NNN N` | FEITA ou PARADA, critério → teste |
 | Revisão | `revisor` | caminhos da `spec.md` e do `plano.md`, base do diff, pares foto e design | veredito |
 
@@ -26,6 +26,12 @@ um commit por grupo. Não refaça o plano.
 2. `node .claude/skills/implementar/scripts/bloco.mjs NNN --feita N`.
 3. Commit, com a mensagem do plano. O pre-commit roda as travas; o agente já rodou lint e tipos.
 
+## Pedido que continua o anterior
+
+O dono pede uma mudança no que um agente acabou de fazer, nos mesmos arquivos? Mande por `SendMessage` ao
+mesmo agente, com o ID que veio no resultado dele. Ele já tem o contexto; um agente novo leria tudo de novo.
+Assunto novo ou outros arquivos: agente novo.
+
 ## Base do diff
 
 Anote o hash antes da primeira tarefa da spec. Perdeu? É o commit anterior ao que traz o `plano.md`.
@@ -41,5 +47,7 @@ Anote o hash antes da primeira tarefa da spec. Perdeu? É o commit anterior ao q
 Médio e Baixo não seguram a spec. Corrija os de uma linha; o resto vai para o relatório.
 
 ## Contexto
+
+Você não abre imagem: quem compara foto e design é o `revisor`, e a imagem fica no seu contexto até o fim.
 
 Perdeu o fio depois de uma compactação? `bloco.mjs NNN` e `git log --oneline -10` dizem onde você está.

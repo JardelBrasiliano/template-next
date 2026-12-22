@@ -1,4 +1,4 @@
-// Leitura e conferência do plano.md, usada por bloco.mjs, resumo.mjs e o hook de orçamento.
+// Leitura e conferência do plano.md, usada por bloco.mjs, ajustes.mjs e resumo.mjs.
 import { existsSync, readFileSync } from 'node:fs'
 
 const TRAVAS = '.claude/travas/travas.json'

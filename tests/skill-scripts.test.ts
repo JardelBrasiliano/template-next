@@ -156,17 +156,48 @@ describe('marcar-status.mjs', () => {
 })
 
 describe('orçamento do plano', () => {
-  it('avisa quando o plano gravado passa do limite', () => {
-    const gravar = (tamanho: number): Saida =>
-      repo.node('.claude/hooks/orcamento-pos-edicao.mjs', [], {
-        tool_name: 'Write',
-        tool_input: {
-          file_path: join(repo.pasta, 'doc/specs/901-pedidos/plano.md'),
-          content: 'x'.repeat(tamanho),
-        },
-      })
+  const PLANO_901 = 'doc/specs/901-pedidos/plano.md'
+  const trava = (tool_name: string, tool_input: Record<string, string>): Saida =>
+    repo.node('.claude/hooks/travas-arquivos.mjs', [], {
+      tool_name,
+      tool_input: { file_path: join(repo.pasta, PLANO_901), ...tool_input },
+    })
+
+  it('recusa gravar o plano acima do limite, antes de gravar', () => {
+    const gravar = (tamanho: number): Saida => trava('Write', { content: 'x'.repeat(tamanho) })
 
     expect(gravar(12_001).codigo).toBe(2)
+    expect(gravar(12_001).erro).toContain('o limite é 12000')
     expect(gravar(12_000).codigo).toBe(0)
+  })
+
+  it('deixa cortar um plano antigo maior que o limite, mas não aumentar', () => {
+    repo.gravar(PLANO_901, `${PLANO}${'y'.repeat(13_000)}`)
+    const editar = (velho: string, novo: string): Saida =>
+      trava('Edit', { old_string: velho, new_string: novo })
+
+    expect(editar('yyyy', 'y').codigo).toBe(0)
+    expect(editar('Nenhum.', 'Nenhum, e mais um risco.').codigo).toBe(2)
+
+    repo.gravar(PLANO_901, PLANO)
+  })
+})
+
+describe('pacote.mjs', () => {
+  it('traz a spec, as regras e os arquivos do projeto sem os óbvios', () => {
+    repo.gravar('src/features/pedidos/Pedidos/index.tsx', 'x')
+    repo.gravar('src/features/pedidos/Pedidos/index.test.tsx', 'x')
+    repo.gravar('src/features/pedidos/Pedidos/_hooks/useTotal.ts', 'x')
+    repo.commit('chore: base')
+
+    const { codigo, texto } = repo.node('.claude/skills/plano/scripts/pacote.mjs', ['901'])
+
+    expect(codigo).toBe(0)
+    expect(texto).toContain('CA3. Três')
+    expect(texto).toContain('RN01.** Soma tudo')
+    expect(texto).not.toContain('segredo do histórico')
+    expect(texto).toContain('src/features/pedidos/Pedidos/\n')
+    expect(texto).toContain('src/features/pedidos/Pedidos/_hooks/: useTotal.ts')
+    expect(texto).not.toContain('index.test.tsx')
   })
 })

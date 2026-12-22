@@ -11,7 +11,7 @@ O plano registra as decisões que o executor não tomaria sozinho. Spec: `$ARGUM
 
 1. `node .claude/skills/implementar/scripts/proxima-spec.mjs NNN`. Não está `aprovada`? Pare e diga.
 2. Falta decisão que muda o resultado? Pergunte ao dono, numa rodada só.
-3. Chame o agente `planejador` com o caminho da `spec.md` e as respostas. Ele grava o `plano.md`. Não leia
+3. Chame o agente `planejador` com `node .claude/skills/plano/scripts/pacote.mjs NNN` e as respostas. Ele grava o `plano.md`. Não leia
    código antes: quem lê é ele.
 4. `node .claude/skills/implementar/scripts/bloco.mjs NNN`. Há `problemas`? Devolva ao agente uma vez, com
    a lista. Os que restam, confira com `references/autorrevisao.md`.

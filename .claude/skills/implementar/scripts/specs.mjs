@@ -1,4 +1,4 @@
-// Leitura comum das specs, usada por proxima-spec.mjs e marcar-status.mjs.
+// Leitura comum das specs, usada pelos scripts de implementar, plano, ajustes e retomar.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 
@@ -43,4 +43,23 @@ export function faltaNasTelas(textoSpec) {
   )
   const perdida = imagens.find((imagem) => !guardadas.has(basename(imagem)))
   return perdida ? `cita ${perdida}, que não está em ${pasta}/` : null
+}
+
+/** A spec sem o frontmatter e sem o Histórico: o que o agente precisa para executar. */
+export function corpoDaSpec(texto) {
+  return texto
+    .replace(/^---\n[\s\S]*?\n---\n/, '')
+    .replace(/\n## Histórico[\s\S]*$/, '')
+    .trim()
+}
+
+/** Texto das regras RNxx citadas, tirado de produto.md. */
+export function regrasCitadas(texto) {
+  const arquivo = 'doc/produto/produto.md'
+  if (!existsSync(arquivo)) return []
+  const citadas = new Set(texto.match(/\bRN\d{2}\b/g) ?? [])
+  return readFileSync(arquivo, 'utf8')
+    .split(/\n(?=- |#|\n)/)
+    .map((trecho) => trecho.trim())
+    .filter((trecho) => citadas.has(/^- \**(RN\d{2})\b/.exec(trecho)?.[1] ?? ''))
 }

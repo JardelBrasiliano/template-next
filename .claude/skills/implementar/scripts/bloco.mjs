@@ -2,10 +2,10 @@
 //   node .claude/skills/implementar/scripts/bloco.mjs NNN              situação das tarefas (JSON)
 //   node .claude/skills/implementar/scripts/bloco.mjs NNN 2 [3]        pacote das tarefas pedidas
 //   node .claude/skills/implementar/scripts/bloco.mjs NNN --feita 2    marca as tarefas como feitas
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 import { lerPlano, problemasDoPlano } from './plano.mjs'
-import { acharSpec } from './specs.mjs'
+import { acharSpec, corpoDaSpec, regrasCitadas } from './specs.mjs'
 
 const [numero, ...resto] = process.argv.slice(2)
 const sair = (mensagem) => {
@@ -24,17 +24,6 @@ const pedidas = resto.filter((item) => /^\d+$/.test(item)).map(Number)
 const escolhidas = pedidas.map(
   (n) => plano.tarefas.find((tarefa) => tarefa.n === n) ?? sair(`O plano não tem a Tarefa ${n}.`),
 )
-
-/** Texto das regras RNxx citadas, tirado de produto.md. */
-function regrasCitadas(texto) {
-  const arquivo = 'doc/produto/produto.md'
-  if (!existsSync(arquivo)) return []
-  const citadas = new Set(texto.match(/\bRN\d{2}\b/g) ?? [])
-  return readFileSync(arquivo, 'utf8')
-    .split(/\n(?=- |#|\n)/)
-    .map((trecho) => trecho.trim())
-    .filter((trecho) => citadas.has(/^- \**(RN\d{2})\b/.exec(trecho)?.[1] ?? ''))
-}
 
 if (escolhidas.length === 0) {
   const pendentes = plano.tarefas.filter(({ feita }) => !feita)
@@ -55,10 +44,7 @@ if (escolhidas.length === 0) {
 } else {
   // Plano antigo já copia a spec inteira: não repete.
   const copiaSpec = plano.comum.includes('## Restrições copiadas da spec')
-  const corpoSpec = textoSpec
-    .replace(/^---\n[\s\S]*?\n---\n/, '')
-    .replace(/\n## Histórico[\s\S]*$/, '')
-    .trim()
+  const corpoSpec = corpoDaSpec(textoSpec)
   const regras = regrasCitadas(corpoSpec + escolhidas.map(({ texto }) => texto).join('\n'))
   const partes = [
     `Pacote da spec ${numero}, tarefa ${pedidas.join(' e ')}. Além dele, leia só os arquivos em "Ler" e os que você altera.`,
