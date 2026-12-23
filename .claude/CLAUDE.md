@@ -18,6 +18,7 @@ Leia **só** o documento da tarefa, em `doc/tecnico/`.
 | Buscar, cachear, invalidar | `react-query.md` |
 | Tela, estilo, formulário, nomes | `convencoes-codigo.md` |
 | Componente compartilhado | `design-system.md` e `src/@design-system/DS_REFERENCE.md` |
+| Tela nova ou mudança visual | `doc/produto/design/telas.md` e a imagem da tela |
 | Teste | `testes.md` |
 | Tabela ou coluna | `modelagem-dados.md` <!-- linha:supabase --> |
 | Permissão, login, arquivo | `rls-e-permissoes.md` <!-- linha:supabase --> |
@@ -35,6 +36,7 @@ linha da tabela.
 - Identificador em inglês; rota, pasta de tela e texto exibido em PT-BR.
 - Um cálculo, um lugar. Esconder botão não é segurança.
 - Segredo só em `env.server.ts`. Nunca com `NEXT_PUBLIC_`.
+- Tela segue a imagem do design; texto e regra seguem a spec. Design novo entra em `doc/produto/design/`.
 - Estilo em `styles.ts`, variação em `recipe.ts`, valor sempre de token.
 <!-- modulo:responsivo -->
 - Mobile-first: estilo base para o celular, breakpoint só acrescenta.
@@ -58,6 +60,7 @@ linha da tabela.
 | Spec aprovada sem plano | `plano` |
 | Ideia que precisa de "vale a pena?" | sugira `/briefing` |
 | Construir | sugira `/implementar NNN` |
+| Feedback do dono sobre spec pronta | sugira `/ajustes NNN` |
 | Símbolo exportado criado ou alterado | `tsdoc` |
 | Decisão ou regra técnica | `adr` |
 | Tabela, coluna ou policy | `nova-migration` <!-- linha:supabase --> |

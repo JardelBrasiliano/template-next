@@ -6,3 +6,6 @@ supabase/.temp/
 supabase/.branches/
 # Markdown fica fora: o Prettier alinha tabela com espaços, e espaço também gasta token de contexto.
 *.md
+
+# Design importado: imagem e HTML de fora
+doc/produto/design/

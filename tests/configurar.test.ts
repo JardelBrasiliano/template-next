@@ -26,9 +26,13 @@ function configurar(...args: string[]): string {
 }
 
 function textos(pasta: string): string[] {
-  return readdirSync(join(copia, pasta), { withFileTypes: true, recursive: true })
-    .filter((item) => item.isFile())
-    .map((item) => readFileSync(join(item.parentPath, item.name), 'utf8'))
+  return (
+    readdirSync(join(copia, pasta), { withFileTypes: true, recursive: true })
+      .filter((item) => item.isFile())
+      // O /briefing escreve aqui antes do /configurar, e pode citar o banco com razão.
+      .filter((item) => !/doc\/(produto|specs\/\d{3}-)/.test(item.parentPath))
+      .map((item) => readFileSync(join(item.parentPath, item.name), 'utf8'))
+  )
 }
 
 describe.runIf(ehTemplate)('configurar', () => {
@@ -66,7 +70,7 @@ describe.runIf(ehTemplate)('configurar', () => {
         textos(pasta).filter((texto) => /(modulo|linha):(supabase|responsivo)/.test(texto)),
       ).toEqual([])
     }
-    expect(ler('doc/tecnico/adr/0001-modulos-do-projeto.md')).toContain(
+    expect(ler('doc/tecnico/adr/0002-modulos-do-projeto.md')).toContain(
       'Módulos ligados: `adr-rigido`.',
     )
     expect(JSON.parse(ler('package.json'))).toMatchObject({ name: 'meu-app' })
@@ -98,7 +102,7 @@ describe.runIf(ehTemplate)('configurar', () => {
     configurar('--e2e=false', '--sem-instalar')
 
     expect(existsSync(join(copia, 'playwright.config.ts'))).toBe(false)
-    expect(ler('package.json')).not.toContain('playwright')
+    expect(ler('package.json')).not.toContain('test:e2e')
   })
 
   it('recusa religar módulo removido, opção desconhecida e nome inválido', () => {

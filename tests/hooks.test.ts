@@ -258,6 +258,13 @@ describe('travas de comando', () => {
     libera(rodar('pnpm test src/utils'))
   })
 
+  it('git mv de pasta confere cada arquivo no lugar em que vai ficar', () => {
+    repo.gravar('src/features/x/_components/Selo/index.tsx', 'export {}')
+
+    libera(rodar('git mv src/features/x/_components/Selo src/components/Selo'))
+    bloqueia(rodar('git mv src/features/x/_components/Selo src/helpers/Selo'), '/adr')
+  })
+
   it('escrita por terminal segue as travas de arquivo', () => {
     bloqueia(rodar('echo x > .claude/CLAUDE.md'), '/contexto')
     bloqueia(rodar('echo x | tee -a doc/produto/produto.md'), '/briefing')
@@ -330,5 +337,48 @@ describe('outros hooks', () => {
     })
 
     libera(saida)
+  })
+})
+
+describe('parada depois de fechar a spec', () => {
+  const fechar = (command: string, sessao = 's1'): Saida =>
+    repo.node('.claude/hooks/fechou-spec.mjs', [], {
+      session_id: sessao,
+      tool_name: 'Bash',
+      tool_input: { command },
+    })
+  const agente = (sessao: string): Saida =>
+    repo.node('.claude/hooks/parada.mjs', [], {
+      hook_event_name: 'PreToolUse',
+      session_id: sessao,
+      tool_name: 'Agent',
+      tool_input: { description: 'Etapa 1' },
+    })
+  const pedir = (sessao: string): Saida =>
+    repo.node('.claude/hooks/parada.mjs', [], {
+      hook_event_name: 'UserPromptSubmit',
+      session_id: sessao,
+      prompt: 'ajusta o rodapé',
+    })
+
+  it('só marca quando a spec ou a rodada fecha', () => {
+    fechar('node .claude/skills/implementar/scripts/marcar-status.mjs 001 aprovada')
+    libera(agente('s1'))
+
+    fechar('node .claude/skills/implementar/scripts/marcar-status.mjs 001 concluída')
+    bloqueia(agente('s1'), '/ajustes 001')
+  })
+
+  it('recusa agente e avisa o pedido só na sessão que fechou', () => {
+    fechar('node .claude/skills/ajustes/scripts/ajustes.mjs 002 --feita 1')
+
+    bloqueia(agente('s1'), 'fechar a spec 002')
+    expect(pedir('s1').codigo).toBe(0)
+    expect(JSON.parse(pedir('s1').texto)).toEqual({
+      systemMessage: expect.stringContaining('/clear e depois /ajustes 002'),
+    })
+
+    libera(agente('s2'))
+    expect(pedir('s2').texto).toBe('')
   })
 })

@@ -25,7 +25,9 @@ insistir depois de ouvir o risco, a decisão é dele: registre o risco e siga.
      existir, e `mvp` a partir da `dev`. Tudo até o primeiro PR vive na `mvp`.
    - `funcionalidade`: leia `references/modo-funcionalidade.md`, `doc/produto/produto.md`,
      `PROGRESS.md` e o item citado do roadmap. Mais nada.
-3. Receba as entradas. Há print, link do Figma ou concorrente? Leia `references/entradas-de-design.md`.
+3. Receba as entradas. Há print, HTML, link de design ou concorrente? Leia `references/entradas-de-design.md`
+   e **guarde o design no repositório antes de perguntar**: quem constrói só vê o que está em `doc/`. Tem
+   tela e não veio design? Pergunte se existe, na primeira rodada.
 4. Faça as rodadas do modo com `AskUserQuestion`: até 4 perguntas, a recomendada primeiro. Tire as
    perguntas de `references/banco-de-perguntas.md`, só da seção da rodada. Pule o que o dono já disse.
    Entre rodadas, até 5 linhas: o que entendeu e o que questiona.
@@ -37,7 +39,8 @@ insistir depois de ouvir o risco, a decisão é dele: registre o risco e siga.
 7. Mostre o resumo em até 15 linhas e **peça aprovação**. Sem o sim, nada é gravado em `doc/`.
 8. Com o sim, grave como o arquivo do modo manda. Specs nascem por
    `node .claude/skills/briefing/scripts/nova-spec.mjs <nome> "<Título>"`. Preencha só a `spec.md`,
-   seguindo `.claude/skills/spec/references/bons-criterios.md`.
+   seguindo `.claude/skills/spec/references/bons-criterios.md`, com as "Telas de referência" de
+   `doc/produto/design/telas.md`. O script recusa aprovar spec de tela sem design ou `[SEM DESIGN]`.
 9. Aprove as specs, com o sim que já recebeu:
    `node .claude/skills/implementar/scripts/marcar-status.mjs 001 002 ... aprovada`.
 10. Atualize `PROGRESS.md` (fase, próximo passo e uma linha em "Últimas entregas"), faça o commit e

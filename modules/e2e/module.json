@@ -1,9 +1,7 @@
 {
   "files": ["playwright.config.ts", "tests/e2e", ".github/workflows/e2e.yml"],
   "dependencies": [],
-  "devDependencies": {
-    "@playwright/test": "^1.66.1"
-  },
+  "devDependencies": {},
   "scripts": {
     "test:e2e": "playwright test"
   },
@@ -14,6 +12,6 @@
   "permissions": [],
   "skills": [],
   "chave": "e2e",
-  "descricao": "Teste de fumaça no navegador com Playwright",
+  "descricao": "Teste de fumaça no navegador",
   "religavel": true
 }

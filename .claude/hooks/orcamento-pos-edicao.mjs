@@ -1,4 +1,5 @@
 // PostToolUse (Edit|Write): se o arquivo editado é de contexto, avisa o que estourou o orçamento.
+// O tamanho do plano.md é barrado antes de gravar, em scripts/travas/regras.mjs (conferirPlano).
 import { lerTravas, relativo } from '../../scripts/travas/nucleo.mjs'
 import { estouradas, medir } from '../../scripts/travas/orcamento.mjs'
 import { lerEntrada, raiz } from './entrada.mjs'

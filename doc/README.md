@@ -29,8 +29,9 @@ O ponto em que o projeto está fica em `PROGRESS.md`, na raiz.
 
 ## Por que spec e plano são arquivos separados
 
-O `implementador` lê só o `plano.md`, que já copia as restrições da spec. O `revisor` compara o código
-com a `spec.md`. Cada agente carrega metade do texto.
+A spec diz o quê, e o plano, só o que quem constrói erraria sozinho. O plano não repete a spec: um script
+monta o pacote de cada tarefa com a spec, as regras citadas e a parte do plano que interessa. Assim nenhum
+agente lê o plano inteiro.
 
 ## Mudar uma regra técnica
 

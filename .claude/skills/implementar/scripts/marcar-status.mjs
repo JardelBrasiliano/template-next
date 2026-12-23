@@ -3,7 +3,7 @@
 //   node .claude/skills/implementar/scripts/marcar-status.mjs 001 rascunho --motivo="o que faltou"
 import { readFileSync, writeFileSync } from 'node:fs'
 
-import { acharSpec } from './specs.mjs'
+import { acharSpec, faltaNasTelas } from './specs.mjs'
 
 const PERMITIDO = {
   aprovada: ['rascunho'],
@@ -28,9 +28,11 @@ if (novo === 'rascunho' && !motivo) sair('Reabrir pede --motivo="o que faltou".'
 
 // Confere todas antes de gravar a primeira.
 const specs = numeros.map((numero) => acharSpec(numero) ?? sair(`A spec ${numero} não existe.`))
-for (const { numero, status } of specs) {
+for (const { numero, spec, status } of specs) {
   if (!PERMITIDO[novo].includes(status))
     sair(`A spec ${numero} está ${status} e não pode ir para ${novo}.`)
+  const falta = novo === 'aprovada' ? faltaNasTelas(readFileSync(spec, 'utf8')) : null
+  if (falta) sair(`A spec ${numero} ${falta}.`)
 }
 
 for (const { numero, spec } of specs) {
