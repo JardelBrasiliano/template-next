@@ -16,8 +16,9 @@ Pedido: `$ARGUMENTS`. A spec diz **o quê**; o como fica no plano.
    de negócio, a seção dela em `doc/produto/produto.md`.
 4. Pergunte o que muda o resultado, até 3 perguntas numa rodada só, com recomendação.
 5. `node .claude/skills/briefing/scripts/nova-spec.mjs <nome> "<Título>"`.
-6. Preencha a `spec.md`. Para os critérios, leia `references/bons-criterios.md`. Não toque no
-   `plano.md`.
+6. Preencha a `spec.md`. Para os critérios, leia `references/bons-criterios.md`. Preencha
+   "Telas de referência" com as imagens de `doc/produto/design/telas.md`; tela nova sem imagem, pergunte ao
+   dono se há design. Não toque no `plano.md`.
 7. Mostre objetivo, critérios e fora do escopo. **Pare e peça aprovação.**
 8. Com o sim: `node .claude/skills/implementar/scripts/marcar-status.mjs NNN aprovada`, commit
    `docs(specs): adiciona spec NNN`, e sugira `/plano NNN`.

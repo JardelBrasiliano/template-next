@@ -206,6 +206,26 @@ export function conferirSegredos(rel, antes, depois) {
 }
 
 /**
+ * Plano acima do limite não é gravado: todo agente da spec relê o plano. Edição que não aumenta passa,
+ * para dar para cortar um plano antigo.
+ * @param {any} travas
+ * @param {string} rel
+ * @param {string | null} antes
+ * @param {string | null} depois
+ * @returns {Bloqueio | null}
+ */
+export function conferirPlano(travas, rel, antes, depois) {
+  if (depois === null || !/^doc\/specs\/\d{3}-[^/]+\/plano\.md$/.test(rel)) return null
+  const limite = travas.orcamento.planoCaracteres
+  if (depois.length <= limite || (antes !== null && depois.length <= antes.length)) return null
+  return {
+    oQue: `gravar ${rel} com ${depois.length} caracteres; o limite é ${limite}.`,
+    porQue: 'todo agente da spec relê o plano, e cada caractere a mais se paga várias vezes.',
+    faca: 'escreva de novo sem copiar a spec, sem código pronto e sem passo óbvio.',
+  }
+}
+
+/**
  * Todas as regras de uma edição de arquivo pelo Claude.
  * @param {{
  *   travas: any, rel: string, antes: string | null, depois: string | null, skills: string[],
@@ -227,6 +247,7 @@ export function avaliarArquivo({ travas, rel, antes, depois, skills, noHistorico
   return (
     conferirProduto(travas, rel, skills) ??
     conferirSpecNaEdicao(travas, rel, antes, depois) ??
+    conferirPlano(travas, rel, antes, depois) ??
     conferirContexto(travas, rel, skills) ??
     (antes === null ? conferirEstrutura(travas, rel) : null) ??
     conferirSegredos(rel, antes, depois)

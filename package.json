@@ -46,6 +46,7 @@
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@pandacss/dev": "^2.7.0",
     "@pandacss/preset-base": "^2.7.0",
+    "@playwright/test": "^1.66.1",
     "@tanstack/eslint-plugin-query": "^5.108.9",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

@@ -28,7 +28,9 @@ pessoal; a medição do KPI.
 
 1. O que os outros usam vem antes (sessão, o primeiro cadastro).
 2. Entre independentes, o mais arriscado primeiro: se for falhar, que falhe cedo.
-3. Depois da spec 2, a pessoa já deve conseguir o resultado principal, ainda que feio.
+3. A primeira spec com tela monta a base visual: tokens, casca e os componentes que o design repete. O
+   dono aprova essa tela antes de as outras a copiarem.
+4. Depois da spec 2, a pessoa já deve conseguir o resultado principal, ainda que feio.
 
 Cada item cortado vira um arquivo no roadmap, com o gatilho que o traz de volta. Gatilho é um fato
 observável ("10 pessoas pediram", "a lista passou de 200 itens"), não uma data.

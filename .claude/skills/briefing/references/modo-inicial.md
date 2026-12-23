@@ -29,7 +29,8 @@ Escreva as respostas na seção "Módulos" do `mvp.md`: é dela que o `/configur
 | --- | --- |
 | `doc/produto/produto.md` | `templates/produto.md` |
 | `doc/produto/mvp.md` | `templates/mvp.md` |
-| `doc/produto/prompt-mvp.md` | `templates/prompt-mvp.md`, com `/implementar mvp` na primeira linha |
+| `doc/produto/prompt-mvp.md` | `templates/prompt-mvp.md`: os cuidados que o `/implementar mvp` lê sozinho |
+| `doc/produto/design/telas.md` | `templates/telas.md`, se há design |
 | `doc/produto/decisoes.md` | `templates/decisoes.md`, com a linha do briefing inicial |
 | `doc/produto/roadmap/README.md` | `templates/roadmap-README.md` |
 | `doc/produto/roadmap/NN-nome.md` | `templates/item-roadmap.md`, um por funcionalidade adiada |

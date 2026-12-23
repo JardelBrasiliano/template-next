@@ -1,32 +1,29 @@
 # Tamanho de uma tarefa
 
-Uma tarefa é a menor entrega que tem teste próprio e que alguém aprovaria sozinha. Ela compila, passa
-nos checks e vira um commit.
+Cada tarefa abre um agente novo, que começa do zero. Tarefa demais é o que mais encarece uma spec;
+tarefa grande demais não cabe na cabeça de um agente. O ponto certo é **3 a 5 por spec**, cada uma com
+entrega que se testa e que vira um commit.
+
+## Divisão comum
+
+1. **Dado:** o banco ou a fonte, o contrato, o service e o cálculo, com testes.
+2. **Tela principal:** a lista ou a página, com vazio, erro e carregamento.
+3. **Ação:** o formulário ou o fluxo que grava.
+4. **Bordas:** só se há regra difícil que não coube nas outras.
+
+Spec só de tela ou só de dado tem 1 ou 2 tarefas.
 
 ## Grande demais
 
-- "Cria a tela de pedidos": são o service, a lista, o vazio, o filtro.
-- Tem mais de 5 arquivos de produção, ou mais de 3 critérios de aceite.
-- O título precisa de "e".
-- Se falhar no meio, não dá para aproveitar a metade.
-
-Divida pelo comportamento: "lista os pedidos", "mostra o vazio", "filtra por situação".
+- Mais de 10 arquivos de produção, ou mais de 4 critérios de aceite.
+- Mistura banco e tela.
 
 ## Pequena demais
 
-- "Cria o arquivo de tipos": não tem teste que falhe. Junte com a leitura que usa o tipo.
-- "Adiciona a chave de cache", "instala a pasta", "escreve o TSDoc": são passos, não tarefas.
-- O commit sozinho não faria sentido para quem lê o histórico.
-
-## Boa
-
-> **Tarefa 2: lista os pedidos, do mais novo ao mais antigo.** Cria `features/pedidos/Lista/` com
-> `Loading` e `Empty`. Consome `ordersQueries.list()`. Cobre CA1 e CA2. Teste: com 2 pedidos, o mais
-> novo vem primeiro; com nenhum, aparece "Você ainda não fez pedidos".
+- Não tem teste próprio: "cria os tipos", "adiciona a chave de cache", "escreve o TSDoc".
+- Toca os mesmos arquivos da tarefa anterior. Junte.
+- Token, casca e componente de base são **uma** tarefa, não uma por componente.
 
 ## Ordem
 
-1. Dado e contrato primeiro: é o que as telas consomem.
-2. Depois o caminho principal, visível.
-3. Vazio, erro e limites.
-4. O que é arriscado sobe na fila, mesmo fora dessa ordem.
+Dado primeiro, depois o caminho principal visível. O que é arriscado sobe na fila.

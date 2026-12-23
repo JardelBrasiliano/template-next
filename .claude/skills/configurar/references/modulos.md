@@ -5,7 +5,7 @@
 | `supabase` | há dado por pessoa ou login | banco, cliente, `proxy.ts`, docs, skill e job do CI | não <!-- linha:supabase --> |
 | `responsivo` | abre em celular e computador | breakpoints, regra mobile-first e item de revisão | não <!-- linha:responsivo --> |
 | `adr-rigido` | mais de uma pessoa, ou produto de vida longa | o bloqueio de `doc/tecnico/` sem ADR; as ADRs continuam | não |
-| `e2e` | há fluxo que, quebrado, custa caro (login, pagamento) | Playwright, teste de fumaça e workflow | sim |
+| `e2e` | há fluxo que, quebrado, custa caro (login, pagamento) | teste de fumaça e workflow; o Playwright fica, para conferir o design | sim |
 
 ## Dependências entre módulos
 

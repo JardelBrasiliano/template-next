@@ -7,8 +7,7 @@ description: Diz onde o projeto parou e qual é o próximo comando, em poucas li
 
 1. Rode `node .claude/skills/retomar/scripts/resumo.mjs`.
 2. Há arquivo sem commit? Veja `git diff --stat` e diga, em uma linha, o que parece ser.
-3. Há spec em andamento? Abra só o `plano.md` dela e ache o primeiro passo sem marca.
-4. Responda em até 6 linhas: onde parou, o que falta, o bloqueio, e **um** próximo comando.
+3. Responda em até 6 linhas: onde parou, o que falta, o bloqueio, e **um** próximo comando.
 
-Não leia mais nada e não comece a trabalhar: o dono escolhe. O `PROGRESS.md` contradiz o git? Diga, e
+O script já diz a tarefa em que parou e o comando para continuar. Não leia mais nada e não comece a trabalhar: o dono escolhe. O `PROGRESS.md` contradiz o git? Diga, e
 confie no git.

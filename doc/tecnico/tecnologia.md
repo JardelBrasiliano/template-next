@@ -13,6 +13,7 @@ aprovação e registra uma ADR.
 | Valibot | schema que gera tipo, e pesa pouco no navegador | menos exemplos prontos que o Zod |
 | Supabase | Postgres, login e permissão no banco | a regra de acesso vive em SQL <!-- linha:supabase --> |
 | Vitest e Testing Library | rápido, e testa o que a pessoa vê | jsdom não é navegador |
+| Playwright | fotografa o design e o app, para comparar | usa o Chrome da máquina; imagens no git |
 | Husky, lint-staged, commitlint | erro barrado antes do commit | segundos a mais por commit |
 
 ## Versões

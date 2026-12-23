@@ -22,5 +22,5 @@ model: sonnet
 6. Rode `pnpm lint`, `pnpm typecheck` e `pnpm test`. Falhou? Corrija antes de seguir.
 7. `LICENSE`: pergunte o nome do titular e troque `[NOME]` e `[ANO]`.
 8. Atualize `PROGRESS.md`: fase "MVP em construção", próximo passo
-   "colar doc/produto/prompt-mvp.md inteiro (ele começa com /implementar mvp)". Rode `sai configurar`.
+   "/clear e digitar /implementar mvp". Rode `sai configurar`.
 9. Commit: `chore: configura o projeto`. Diga o próximo passo.
