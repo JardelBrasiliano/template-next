@@ -225,10 +225,43 @@ function arquivosEscritos(programa, args) {
   return []
 }
 
+/** @typedef {(caminho: string, pasta: string | null) => string[] | null} ArquivosDaPasta */
+
+/**
+ * Caminhos que `git mv` e `git rm` mudam. Ao mover uma pasta, o destino ainda não existe e pareceria
+ * um arquivo solto: no lugar dele entra cada arquivo, no caminho em que vai ficar.
+ * @param {string} sub @param {string[]} alvos @param {string | null} pasta
+ * @param {ArquivosDaPasta} arquivosDaPasta
+ */
+function caminhosDoGit(sub, alvos, pasta, arquivosDaPasta) {
+  const destino = alvos.at(-1)
+  if (sub !== 'mv' || destino === undefined || alvos.length < 2) return alvos
+  const destinoExiste = arquivosDaPasta(destino, pasta) !== null
+  const caminhos = []
+  let temArquivo = false
+  for (const origem of alvos.slice(0, -1)) {
+    caminhos.push(origem)
+    const arquivos = arquivosDaPasta(origem, pasta)
+    if (arquivos === null) {
+      temArquivo = true
+      continue
+    }
+    const semBarra = destino.replace(/\/+$/, '')
+    // Para pasta que já existe, o git move a origem para dentro dela.
+    const base = destinoExiste
+      ? `${semBarra}/${origem.replace(/\/+$/, '').split('/').pop()}`
+      : semBarra
+    for (const arquivo of arquivos) caminhos.push(`${origem}/${arquivo}`, `${base}/${arquivo}`)
+  }
+  if (temArquivo) caminhos.push(destino)
+  return caminhos
+}
+
 /**
  * @param {{
  *   comando: string, travas: any, branch: string, primeiroCommit: boolean,
  *   conferirEscrita: (caminho: string, pasta: string | null) => Bloqueio | null,
+ *   arquivosDaPasta: ArquivosDaPasta,
  *   foraDoProjeto: (pasta: string) => boolean
  * }} pedido
  * @returns {Bloqueio | null}
@@ -239,6 +272,8 @@ export function avaliarComando({
   branch,
   primeiroCommit,
   conferirEscrita,
+  // Sem leitor de pastas, todo caminho é conferido como veio no comando.
+  arquivosDaPasta = () => null,
   foraDoProjeto,
 }) {
   let branchAtual = branch
@@ -256,6 +291,7 @@ export function avaliarComando({
         branch: branchAtual,
         primeiroCommit,
         conferirEscrita,
+        arquivosDaPasta,
         foraDoProjeto,
       })
       if (bloqueio) return bloqueio
@@ -311,8 +347,9 @@ export function avaliarComando({
           return bloqueioBranch(branchAtual)
       }
       if (sub === 'mv' || sub === 'rm') {
-        for (const arg of resto.filter((item) => !item.startsWith('-'))) {
-          const bloqueio = conferirEscrita(arg, pasta)
+        const alvos = resto.filter((item) => !item.startsWith('-'))
+        for (const caminho of caminhosDoGit(sub, alvos, pasta, arquivosDaPasta)) {
+          const bloqueio = conferirEscrita(caminho, pasta)
           if (bloqueio) return bloqueio
         }
       }

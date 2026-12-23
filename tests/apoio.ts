@@ -42,7 +42,10 @@ export function criarRepo(): Repo {
   for (const item of ['.claude', 'scripts', 'doc']) {
     cpSync(join(RAIZ, item), join(pasta, item), {
       recursive: true,
-      filter: (origem) => !origem.endsWith('/estado'),
+      // As specs reais ficam de fora, só o modelo vai: tarefa feita nelas mudaria o resultado.
+      filter: (origem) =>
+        !origem.endsWith('/estado') &&
+        (dirname(origem) !== join(RAIZ, 'doc/specs') || origem.endsWith('/_modelo')),
     })
   }
 

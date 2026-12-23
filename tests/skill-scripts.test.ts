@@ -242,7 +242,10 @@ describe('ajustes.mjs', () => {
   })
 
   it('monta o pacote com a spec, a rodada e os arquivos que a spec mudou', () => {
-    rodada([`1. **Selo:** maior · Design: \`${PNG}\``, '2. **Rodapé:** os dois'])
+    rodada([
+      `1. **Selo:** maior · Design: \`${PNG}\``,
+      '2. **Rodapé:** os dois, a partir de `R$` 30',
+    ])
     expect(estado().problemas).toEqual([])
 
     const { texto } = ajustes('pacote', '1')
@@ -262,6 +265,7 @@ describe('ajustes.mjs', () => {
     expect(ajustes('--feita', '1').codigo).toBe(0)
 
     expect(estado().pendente).toBeNull()
+    expect(readFileSync(join(repo.pasta, AJUSTES), 'utf8')).toContain('a partir de `R$` 30\n')
     expect(resumo()).not.toContain('/ajustes 904')
     expect(ajustes('nova').texto).toContain('Rodada 2')
   })

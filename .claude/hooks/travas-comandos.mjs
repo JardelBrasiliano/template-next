@@ -1,6 +1,6 @@
 // PreToolUse (Bash): aplica as travas de comando. As regras estão em scripts/travas/comandos.mjs.
-import { existsSync, readFileSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 
 import { avaliarComando } from '../../scripts/travas/comandos.mjs'
 import { formatar, git, lerTravas, relativo, skillsAtivas } from '../../scripts/travas/nucleo.mjs'
@@ -29,7 +29,17 @@ function conferirEscrita(caminho, pasta) {
   })
 }
 
+/** Arquivos dentro da pasta, relativos a ela. `null` quando o caminho não é uma pasta. */
+function arquivosDaPasta(caminho, pasta) {
+  const inteiro = resolve(pasta ? resolve(cwd, pasta) : cwd, caminho)
+  if (!existsSync(inteiro) || !statSync(inteiro).isDirectory()) return null
+  return readdirSync(inteiro, { recursive: true, withFileTypes: true })
+    .filter((item) => !item.isDirectory())
+    .map((item) => relative(inteiro, join(item.parentPath, item.name)))
+}
+
 const bloqueio = avaliarComando({
+  arquivosDaPasta,
   comando: dados.command,
   travas,
   branch: git(raiz, ['branch', '--show-current'])?.trim() ?? '',

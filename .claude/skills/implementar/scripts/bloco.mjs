@@ -38,7 +38,8 @@ if (escolhidas.length === 0) {
   )
 } else if (resto.includes('--feita')) {
   let novo = textoPlano
-  for (const { texto } of escolhidas) novo = novo.replace(texto, texto.replaceAll('[ ]', '[x]'))
+  for (const { texto } of escolhidas)
+    novo = novo.replace(texto, () => texto.replaceAll('[ ]', '[x]'))
   writeFileSync(spec.plano, novo)
   console.log(`Feitas: ${pedidas.join(', ')}`)
 } else {

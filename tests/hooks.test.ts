@@ -258,6 +258,13 @@ describe('travas de comando', () => {
     libera(rodar('pnpm test src/utils'))
   })
 
+  it('git mv de pasta confere cada arquivo no lugar em que vai ficar', () => {
+    repo.gravar('src/features/x/_components/Selo/index.tsx', 'export {}')
+
+    libera(rodar('git mv src/features/x/_components/Selo src/components/Selo'))
+    bloqueia(rodar('git mv src/features/x/_components/Selo src/helpers/Selo'), '/adr')
+  })
+
   it('escrita por terminal segue as travas de arquivo', () => {
     bloqueia(rodar('echo x > .claude/CLAUDE.md'), '/contexto')
     bloqueia(rodar('echo x | tee -a doc/produto/produto.md'), '/briefing')

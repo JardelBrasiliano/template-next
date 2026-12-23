@@ -105,7 +105,11 @@ if (acao === undefined) {
   console.log(`Rodada ${n} aberta em ${arquivo}. Preencha os itens com Edit.`)
 } else if (acao === '--feita') {
   const { texto: trecho } = pedida()
-  writeFileSync(arquivo, texto.replace(trecho, trecho.replace('- [ ] Feita', '- [x] Feita')))
+  // Função no replace: texto com R$ viraria padrão especial ($&, $1).
+  writeFileSync(
+    arquivo,
+    texto.replace(trecho, () => trecho.replace('- [ ] Feita', '- [x] Feita')),
+  )
   console.log(`Rodada ${alvo} feita.`)
 } else if (acao === 'pacote') {
   const rodada = pedida()
