@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 // modulo:supabase
 import { databaseConnectSources, updateSession } from '@/@supabase/session'
 // /modulo:supabase
+import { isSiteIndexable } from '@/env'
 import { buildContentSecurityPolicy } from '@/utils/security-headers'
 
 /**
@@ -40,7 +41,7 @@ const CONNECT_SOURCES: readonly string[] = [
  * @remarks
  * O Next lê o nonce do header `Content-Security-Policy` da requisição e o aplica nos scripts dele.
  * Script de terceiros pega o valor no header `x-nonce`. A CSP vai também na resposta, inclusive no
- * redirecionamento.
+ * redirecionamento. Fora da produção, a resposta leva `X-Robots-Tag: noindex`.
  *
  * @param request - Requisição que o Next entrega.
  * @returns A resposta que segue para a rota, ou o redirecionamento de algum passo.
@@ -65,6 +66,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   for (const step of STEPS) response = await step(request, response, forward)
 
   response.headers.set('Content-Security-Policy', policy)
+  // Prévia e desenvolvimento ficam fora dos buscadores, inclusive o que não é HTML.
+  if (!isSiteIndexable()) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }
 

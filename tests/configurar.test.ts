@@ -94,7 +94,7 @@ describe.runIf(ehTemplate)('configurar', () => {
     configurar('--nome=meu-app', '--sem-instalar')
 
     expect(ler('supabase/config.jsonc')).toContain('"project_id": "meu-app"')
-    expect(ler('src/app/layout.tsx')).toContain("'meu-app'")
+    expect(ler('src/constants/site.ts')).toContain("'meu-app'")
     expect(ler('src/env.ts')).toContain('modulo:supabase')
   })
 

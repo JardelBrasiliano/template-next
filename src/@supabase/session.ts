@@ -2,13 +2,14 @@ import { createServerClient } from '@supabase/ssr'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
+import { APP_ROUTE_PREFIXES } from '@/constants/site'
 import { getClientEnv } from '@/env'
 
 /** Rota para onde vai quem chega a uma área logada sem sessão. */
 const SIGN_IN_PATH = '/entrar'
 
-/** Começo das rotas que exigem sessão. Vazio no template: acrescente ao criar a área logada. */
-const PROTECTED_PREFIXES: readonly string[] = []
+/** Começo das rotas que exigem sessão: as do grupo `(app)`, listadas em `constants/site.ts`. */
+const PROTECTED_PREFIXES = APP_ROUTE_PREFIXES
 
 /**
  * Diz se uma rota exige sessão.
