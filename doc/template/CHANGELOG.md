@@ -8,8 +8,7 @@ O template não tem ADR: as decisões dele ficam aqui, na seção **Decisões** 
 porquê e as alternativas descartadas. O projeto criado a partir do template recebe este arquivo e
 não o edita. As decisões do projeto ficam em `doc/tecnico/adr/`.
 
-Lançar uma versão: troque `Não lançado` pelo número e pela data, abra uma seção `Não lançado` vazia
-em cima e crie a tag `vX.Y.Z` no commit que entra na `main`.
+Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 ## [Não lançado]
 
@@ -22,6 +21,11 @@ em cima e crie a tag `vX.Y.Z` no commit que entra na `main`.
 - Robots, sitemap, Open Graph, páginas legais e `security.txt`.
 - `doc/tecnico/lancamento.md`, o checklist do primeiro deploy de produção, com WAF e rate limit.
 - `scripts/design.mjs`, que importa o design e fotografa o app para o `revisor` comparar.
+- `pnpm template:atualizar`, que leva o projeto para uma versão nova do template com merge de 3 vias,
+  respeitando os módulos desligados. `doc/template/manifesto.json` diz o dono de cada arquivo.
+- `template.origem` e `template.versao` em `.projeto.json`.
+- Hook `pre-push` que recusa push do projeto para o repositório do template.
+- Trava `check-manifesto`: no template, arquivo novo precisa de regra no manifesto.
 
 ### Mudado
 
@@ -43,6 +47,20 @@ em cima e crie a tag `vX.Y.Z` no commit que entra na `main`.
   reconhece o template pelo nome em `.projeto.json`, que só deixa de ser marcador no `/configurar`.
 - **Descartado:** manter as ADRs e apagá-las no `/configurar`, porque o template continuaria sem
   histórico de versões. Apagar sem registro, porque o porquê das regras se perderia.
+
+#### O projeto se atualiza com merge de 3 vias e o código da versão nova
+
+- **Contexto:** o projeto nasce com `gh repo create --template`, que não guarda vínculo com o
+  template. Uma correção no template não chegava aos projetos já criados.
+- **Decisão:** `pnpm template:atualizar` baixa a versão de destino, roda o atualizador dela e compara
+  base, projeto e destino arquivo por arquivo, pelo grupo de `doc/template/manifesto.json`. As duas
+  versões passam antes pelo `configurar.mjs` com o nome e os módulos do projeto. O `package.json` só
+  é listado. O commit que muda `template.versao` dispensa ADR: o registro é este arquivo.
+- **Consequência:** cada arquivo novo do template precisa de regra no manifesto, e a trava cobra. A
+  função `atualizar` mantém a assinatura entre versões. Atualizar pede rede e acesso ao repositório.
+- **Descartado:** `git remote` com merge da tag, porque o histórico não é comum e o merge traria de
+  volta o que o `/configurar` apagou. Só CHANGELOG e guia, porque ninguém aplica à mão dezenas de
+  arquivos. Atualizar `package.json` sozinho, porque dependência nova pede avaliação do dono.
 
 #### Confere a tela pronta com o design no navegador (era a ADR 0001)
 

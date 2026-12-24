@@ -81,6 +81,22 @@ describe('checks do pre-commit e do CI', () => {
     repo.gravar('.projeto.json', '{"nome":"meu-app"}\n')
     expect(conferir('check-adr').codigo).toBe(0)
   })
+
+  it('check-adr no projeto: a atualização do template já tem registro, o CHANGELOG dele', () => {
+    const projeto = (versao: string): string =>
+      `{"nome":"meu-app","template":{"origem":"dono/modelo","versao":"${versao}"}}\n`
+    repo.gravar('.projeto.json', projeto('1.0.0'))
+    repo.commit('projeto')
+    repo.git('switch', '-q', '-c', 'chore/atualiza')
+    repo.gravar('doc/tecnico/testes.md', 'regra que veio do template\n')
+    repo.gravar('.projeto.json', projeto('1.1.0'))
+    repo.git('add', '-A')
+    expect(repo.node('scripts/travas/check-adr.mjs').codigo).toBe(0)
+
+    repo.gravar('.projeto.json', projeto('1.0.0'))
+    repo.git('add', '-A')
+    expect(repo.node('scripts/travas/check-adr.mjs').erro).toContain('sem ADR nova')
+  })
   // /modulo:adr-rigido
 
   it('check-adr-imutavel: ADR aceita não muda nem some', () => {
@@ -97,6 +113,40 @@ describe('checks do pre-commit e do CI', () => {
     repo.gravar('.projeto.json', PROJETO_TEMPLATE)
     rmSync(join(repo.pasta, adr))
     expect(conferir('check-adr-imutavel').codigo).toBe(0)
+  })
+
+  it('check-manifesto: no template, arquivo novo precisa de regra no manifesto', () => {
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('solto.txt', 'x')
+    expect(conferir('check-manifesto').erro).toContain('solto.txt')
+
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('scripts/novo.mjs', 'export {}\n')
+    expect(conferir('check-manifesto').codigo).toBe(0)
+
+    // No projeto, o manifesto é só do atualizador.
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('solto.txt', 'x')
+    expect(conferir('check-manifesto').codigo).toBe(0)
+  })
+
+  it('pre-push: o projeto não manda código para o repositório do template', () => {
+    const push = (endereco: string): number | null =>
+      repo.node('scripts/travas/pre-push.mjs', ['origin', endereco]).codigo
+    repo.gravar(
+      '.projeto.json',
+      '{"nome":"meu-app","template":{"origem":"Dono/Modelo","versao":"1.0.0"}}\n',
+    )
+    expect(push('git@github.com:dono/modelo.git')).toBe(1)
+    expect(push('https://github.com/Dono/Modelo')).toBe(1)
+    expect(
+      repo.node('scripts/travas/pre-push.mjs', ['origin', 'git@github.com:dono/modelo.git']).erro,
+    ).toContain('repositório do template')
+    expect(push('git@github.com:dono/meu-app.git')).toBe(0)
+
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    expect(push('git@github.com:dono/modelo.git')).toBe(0)
   })
 
   it('check-produto: mudança no produto exige linha nova em decisoes.md', () => {

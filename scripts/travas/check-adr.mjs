@@ -3,7 +3,8 @@ import { executar } from './nucleo.mjs'
 import { bloqueioAdrNoTemplate, ehAdr, registroDaDecisao } from './regras.mjs'
 
 /** @type {import('./tipos').Conferir} */
-export function conferir({ alterados }, travas) {
+export function conferir(comparacao, travas) {
+  const { alterados } = comparacao
   if (
     travas.template &&
     alterados.some(({ status, caminho }) => status === 'A' && ehAdr(travas, caminho))
@@ -13,7 +14,7 @@ export function conferir({ alterados }, travas) {
   const docs = alterados.filter(
     ({ caminho }) => caminho.startsWith(travas.docsTecnicos) && !caminho.startsWith(travas.adrs),
   )
-  const registro = registroDaDecisao(travas, alterados)
+  const registro = registroDaDecisao(travas, comparacao)
   if (docs.length === 0 || registro.tem) return []
   return [
     {

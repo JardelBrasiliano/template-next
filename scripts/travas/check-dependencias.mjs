@@ -4,7 +4,8 @@ import { executar } from './nucleo.mjs'
 import { dependenciasNovas, registroDaDecisao } from './regras.mjs'
 
 /** @type {import('./tipos').Conferir} */
-export function conferir({ alterados, antes, depois }, travas) {
+export function conferir(comparacao, travas) {
+  const { alterados, antes, depois } = comparacao
   const pacote = 'package.json'
   const velho = antes(pacote)
   if (velho === null || !alterados.some(({ caminho }) => caminho === pacote)) return []
@@ -18,7 +19,7 @@ export function conferir({ alterados, antes, depois }, travas) {
   const novas = dependenciasNovas(velho, depois(pacote)).filter(
     (nome) => !texto.includes(`"${nome}"`),
   )
-  const registro = registroDaDecisao(travas, alterados)
+  const registro = registroDaDecisao(travas, comparacao)
   if (novas.length === 0 || registro.tem) return []
   return [
     {

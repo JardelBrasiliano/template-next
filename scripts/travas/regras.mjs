@@ -26,11 +26,44 @@ export function ehTemplate(textoProjeto) {
 }
 
 /**
- * Onde uma decisão técnica fica registrada: ADR nova no produto, entrada no CHANGELOG no template.
- * @param {any} travas
- * @param {import('./nucleo.mjs').Alterado[]} alterados
+ * A versão do template em que o projeto está, de `.projeto.json`. `null` quando não há.
+ * @param {string | null} textoProjeto
+ * @returns {string | null}
  */
-export function registroDaDecisao(travas, alterados) {
+export function versaoDoTemplate(textoProjeto) {
+  try {
+    const versao = JSON.parse(textoProjeto ?? '').template?.versao
+    return typeof versao === 'string' ? versao : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Endereço de repositório comparável: sem protocolo, usuário, `.git` e barra final, em minúsculas.
+ * `dono/repo` vira `github.com/dono/repo`. Caminho local fica como está.
+ * @param {string} endereco
+ */
+export function enderecoGit(endereco) {
+  const limpo = endereco
+    .trim()
+    .replace(/^[a-z+]+:\/\//i, '')
+    .replace(/^[^@/]+@/, '')
+    .replace(/^([^/:]+):(?!\/)/, '$1/')
+    .replace(/\/+$/, '')
+    .replace(/\.git$/i, '')
+  if (/^[\w.-]+\/[\w.-]+$/.test(limpo)) return `github.com/${limpo}`.toLowerCase()
+  return limpo.startsWith('/') || limpo.startsWith('.') ? limpo : limpo.toLowerCase()
+}
+
+/**
+ * Onde uma decisão técnica fica registrada: ADR nova no produto, entrada no CHANGELOG no template.
+ * No produto, o commit que atualiza o template (muda a versão em `.projeto.json`) já tem registro:
+ * o CHANGELOG do template.
+ * @param {any} travas
+ * @param {import('./nucleo.mjs').Comparacao} comparacao
+ */
+export function registroDaDecisao(travas, { alterados, antes, depois }) {
   if (travas.template) {
     return {
       tem: alterados.some(({ status, caminho }) => status !== 'D' && caminho === CHANGELOG),
@@ -38,8 +71,13 @@ export function registroDaDecisao(travas, alterados) {
       faca: `escreva o porquê em "Não lançado", no ${CHANGELOG}, no mesmo commit.`,
     }
   }
+  const atualizou =
+    alterados.some(({ caminho }) => caminho === PROJETO) &&
+    versaoDoTemplate(antes(PROJETO)) !== versaoDoTemplate(depois(PROJETO))
   return {
-    tem: alterados.some(({ status, caminho }) => status === 'A' && ehAdr(travas, caminho)),
+    tem:
+      atualizou ||
+      alterados.some(({ status, caminho }) => status === 'A' && ehAdr(travas, caminho)),
     falta: 'ADR nova',
     faca: '/adr <decisão>, e faça o commit dos dois juntos.',
   }

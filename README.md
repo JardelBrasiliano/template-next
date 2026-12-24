@@ -50,7 +50,7 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 | `doc/specs/` | uma pasta por funcionalidade: `spec.md` (o quê) e `plano.md` (como) |
 | `doc/specs/concluidas/` | as specs entregues, que saem da fila sozinhas ao concluir |
 | `doc/tecnico/` | como o código é construído, e as ADRs |
-| `doc/template/CHANGELOG.md` | as versões do template e o porquê das decisões dele |
+| `doc/template/` | versões do template, o porquê das decisões dele e como atualizar o projeto |
 | `PROGRESS.md` | onde o projeto está agora |
 
 ## Comandos
@@ -61,6 +61,7 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | os três que precisam passar |
 | `pnpm db:start`, `pnpm db:types`, `pnpm test:db` | banco local, tipos e testes do banco <!-- linha:supabase --> |
 | `pnpm test:e2e` | teste no navegador, com o módulo `e2e` ligado |
+| `pnpm template:atualizar` | traz a versão nova do template (`doc/template/README.md`) |
 
 ## Módulos
 
