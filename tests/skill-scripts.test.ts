@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -268,5 +268,62 @@ describe('ajustes.mjs', () => {
     expect(readFileSync(join(repo.pasta, AJUSTES), 'utf8')).toContain('a partir de `R$` 30\n')
     expect(resumo()).not.toContain('/ajustes 904')
     expect(ajustes('nova').texto).toContain('Rodada 2')
+  })
+})
+
+describe('specs concluídas', () => {
+  const existe = (rel: string): boolean => existsSync(join(repo.pasta, rel))
+  const novaSpec = (...args: string[]): Saida =>
+    repo.node('.claude/skills/briefing/scripts/nova-spec.mjs', args)
+  const estado = (): { proximoNumero: string; specs: { spec: string; status: string }[] } =>
+    JSON.parse(repo.node('.claude/skills/briefing/scripts/estado.mjs').texto) as {
+      proximoNumero: string
+      specs: { spec: string; status: string }[]
+    }
+
+  it('concluir move a pasta para concluidas/, e reabrir a traz de volta', () => {
+    repo.gravar('doc/specs/905-fim/spec.md', spec('aprovada', TELAS))
+    repo.gravar('doc/specs/905-fim/plano.md', PLANO)
+    repo.commit('docs(specs): spec 905')
+
+    expect(marcar('905', 'concluída').codigo).toBe(0)
+    expect(existe('doc/specs/905-fim')).toBe(false)
+    expect(
+      readFileSync(join(repo.pasta, 'doc/specs/concluidas/905-fim/spec.md'), 'utf8'),
+    ).toContain('status: concluída')
+    expect(existe('doc/specs/concluidas/905-fim/plano.md')).toBe(true)
+
+    expect(marcar('905', 'rascunho', '--motivo=faltou o vazio').codigo).toBe(0)
+    expect(existe('doc/specs/concluidas/905-fim')).toBe(false)
+    expect(readFileSync(join(repo.pasta, 'doc/specs/905-fim/spec.md'), 'utf8')).toContain(
+      'reaberta. faltou o vazio',
+    )
+  })
+
+  it('o número da spec nova conta as concluídas, e o nome não se repete', () => {
+    repo.gravar('doc/specs/concluidas/909-antiga/spec.md', spec('concluída', TELAS))
+
+    expect(estado().proximoNumero).toBe('910')
+    expect(estado().specs).toContainEqual({ spec: '909-antiga', status: 'concluída' })
+    expect(novaSpec('antiga', 'Antiga').erro).toContain('antiga')
+    expect(novaSpec('outra', 'Outra').texto).toContain('doc/specs/910-outra/spec.md')
+  })
+
+  it('o /retomar conta a concluída das duas pastas', () => {
+    // 904 está concluída na raiz, escrita à mão; 909, em concluidas/.
+    expect(repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto).toContain('2 concluída')
+  })
+})
+
+describe('nova-adr.mjs', () => {
+  const novaAdr = (): Saida => repo.node('.claude/skills/adr/scripts/nova-adr.mjs', ['Usa X'])
+
+  it('recusa no template e cria no produto', () => {
+    // Nome ainda marcador, mas não o real: o /configurar troca o real em todo arquivo de texto.
+    repo.gravar('.projeto.json', '{"nome":"[MARCADOR]"}\n')
+    expect(novaAdr().erro).toContain('doc/template/CHANGELOG.md')
+
+    repo.gravar('.projeto.json', '{"nome":"meu-app"}\n')
+    expect(novaAdr().texto).toMatch(/doc\/tecnico\/adr\/0001-usa-x\.md/)
   })
 })

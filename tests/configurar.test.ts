@@ -80,6 +80,10 @@ describe.runIf(ehTemplate)('configurar', () => {
       ).toEqual([])
     }
     expect(ler(adrDosModulos())).toContain('Módulos ligados: `adr-rigido`.')
+    expect(JSON.parse(ler('doc/template/manifesto.json')).regras).toContainEqual([
+      'semente',
+      'src/**',
+    ])
     expect(JSON.parse(ler('package.json'))).toMatchObject({ name: 'meu-app' })
     expect(JSON.parse(ler('.projeto.json'))).toEqual({
       nome: 'meu-app',
@@ -87,7 +91,10 @@ describe.runIf(ehTemplate)('configurar', () => {
       responsivo: false,
       adrRigido: true,
       e2e: false,
+      template: projeto.template,
     })
+    // O nome do template some dos textos, mas não da origem: a atualização precisa dela.
+    expect(ler('.projeto.json')).toContain('"origem": "JardelBrasiliano/template-next"')
   })
 
   it('mantém o módulo ligado intacto e troca o nome', () => {

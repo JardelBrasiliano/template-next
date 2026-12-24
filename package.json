@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "configurar": "node scripts/configurar.mjs",
     "waf:expressao": "node scripts/waf.mjs",
+    "template:atualizar": "node scripts/atualizar-template.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

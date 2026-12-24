@@ -5,9 +5,10 @@ O que o produto é fica separado de como o código é construído. Leia só o ar
 | Pasta | O que vive aqui | Quem escreve | Quando muda |
 | --- | --- | --- | --- |
 | `produto/` | visão, metas, KPIs, regras de negócio, MVP, roadmap, decisões | `/briefing` | quando uma ideia entra, é adiada ou sai |
-| `specs/` | uma pasta por funcionalidade: `spec.md` (o quê) e `plano.md` (como) | `/briefing`, `/spec` e `/plano` | a spec aprovada congela; reabre com `/spec reabrir NNN` |
+| `specs/` | uma pasta por funcionalidade: `spec.md` (o quê) e `plano.md` (como); a concluída vai para `specs/concluidas/` | `/briefing`, `/spec` e `/plano` | a spec aprovada congela; reabre com `/spec reabrir NNN` |
 | `tecnico/` | como o código é construído, e as ADRs | à mão ou por `/adr` | junto com uma ADR <!-- linha:adr-rigido --> |
 | `historico/` | entradas antigas do `PROGRESS.md`, por mês | `scripts/rotacionar-progresso.mjs` | sozinho; não é leitura padrão |
+| `template/` | versões do template: `CHANGELOG.md`, `manifesto.json` e como atualizar | quem mantém o template | a cada versão; o projeto não edita |
 
 O ponto em que o projeto está fica em `PROGRESS.md`, na raiz.
 
@@ -38,6 +39,10 @@ agente lê o plano inteiro.
 
 1. `/adr <decisão>` cria `tecnico/adr/NNNN-titulo.md` a partir do modelo.
 2. O documento técnico muda no mesmo commit.
+
+No próprio template, antes do `/configurar`, não há ADR: a decisão entra em "Não lançado", no
+`template/CHANGELOG.md`, e as travas pedem essa entrada no lugar da ADR. O projeto novo nasce só com
+`tecnico/adr/0000-modelo.md`.
 <!-- modulo:adr-rigido -->
 
 O pre-commit e o CI recusam mudança em `tecnico/` sem uma ADR nova junto.
