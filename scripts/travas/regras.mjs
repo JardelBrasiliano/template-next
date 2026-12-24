@@ -262,7 +262,8 @@ export function conferirSegredos(rel, antes, depois) {
  * @returns {Bloqueio | null}
  */
 export function conferirPlano(travas, rel, antes, depois) {
-  if (depois === null || !/^doc\/specs\/\d{3}-[^/]+\/plano\.md$/.test(rel)) return null
+  if (depois === null || !/^doc\/specs\/(concluidas\/)?\d{3}-[^/]+\/plano\.md$/.test(rel))
+    return null
   const limite = travas.orcamento.planoCaracteres
   if (depois.length <= limite || (antes !== null && depois.length <= antes.length)) return null
   return {

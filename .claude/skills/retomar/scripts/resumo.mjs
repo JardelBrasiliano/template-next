@@ -1,9 +1,9 @@
 // Onde o projeto parou e o comando para continuar: PROGRESS.md, specs, planos e git.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import { lerPlano } from '../../implementar/scripts/plano.mjs'
-import { acharSpec, ordemDoMvp } from '../../implementar/scripts/specs.mjs'
+import { acharSpec, listarSpecs, ordemDoMvp } from '../../implementar/scripts/specs.mjs'
 
 const git = (...args) => {
   try {
@@ -20,12 +20,11 @@ const campo = (nome) =>
   new RegExp(`^- ${nome}:\\s*(.+)$`, 'm').exec(progresso)?.[1] ?? 'não registrado'
 
 const contagem = {}
-const specs = existsSync('doc/specs')
-  ? readdirSync('doc/specs').filter((nome) => /^\d{3}-/.test(nome))
-  : []
-for (const nome of specs) {
+const todas = listarSpecs()
+const specs = todas.map(({ nome }) => nome)
+for (const { pasta } of todas) {
   const status =
-    /^status:\s*(.+)$/m.exec(readFileSync(`doc/specs/${nome}/spec.md`, 'utf8'))?.[1].trim() ?? '?'
+    /^status:\s*(.+)$/m.exec(readFileSync(`${pasta}/spec.md`, 'utf8'))?.[1].trim() ?? '?'
   contagem[status] = (contagem[status] ?? 0) + 1
 }
 const resumo =
@@ -43,12 +42,12 @@ console.log(`Bloqueio: ${campo('Bloqueio')}`)
 console.log(`Próximo passo: ${campo('Próximo passo')}`)
 
 // Rodada de ajustes aberta vem antes: é o que estava em andamento.
-const comAjuste = specs.find((nome) => {
-  const arquivo = `doc/specs/${nome}/ajustes.md`
+const comAjuste = todas.find(({ pasta }) => {
+  const arquivo = `${pasta}/ajustes.md`
   return existsSync(arquivo) && /^- \[ \] Feita/m.test(readFileSync(arquivo, 'utf8'))
 })
 if (comAjuste) {
-  const numero = comAjuste.slice(0, 3)
+  const { numero } = comAjuste
   console.log(`Parou em: ajustes da spec ${numero}, rodada aberta`)
   console.log(`Para continuar: /clear e depois /ajustes ${numero}`)
   process.exit(0)

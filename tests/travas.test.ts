@@ -125,6 +125,23 @@ describe('checks do pre-commit e do CI', () => {
     expect(conferir('check-specs').codigo).toBe(0)
   })
 
+  it('check-specs: spec que vai para concluidas/ é conferida no lugar novo', () => {
+    const pasta = join(repo.pasta, 'doc/specs/001-a')
+    const destino = 'doc/specs/concluidas/001-a/spec.md'
+    rmSync(pasta, { recursive: true })
+    repo.gravar(destino, SPEC('concluída'))
+    expect(conferir('check-specs').codigo).toBe(0)
+
+    repo.git('reset', '-q', '--hard', 'main')
+    rmSync(pasta, { recursive: true })
+    repo.gravar(destino, SPEC('concluída', 'b'))
+    expect(conferir('check-specs').erro).toContain('/spec reabrir 001')
+
+    repo.git('reset', '-q', '--hard', 'main')
+    rmSync(pasta, { recursive: true })
+    expect(conferir('check-specs').erro).toContain('/spec reabrir 001')
+  })
+
   it('check-dependencias: pacote novo exige ADR; troca de versão não', () => {
     repo.gravar('package.json', '{"dependencies":{"react":"2"}}')
     expect(conferir('check-dependencias').codigo).toBe(0)

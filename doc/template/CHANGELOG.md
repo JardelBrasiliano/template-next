@@ -23,6 +23,11 @@ em cima e crie a tag `vX.Y.Z` no commit que entra na `main`.
 - `doc/tecnico/lancamento.md`, o checklist do primeiro deploy de produção, com WAF e rate limit.
 - `scripts/design.mjs`, que importa o design e fotografa o app para o `revisor` comparar.
 
+### Mudado
+
+- Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
+  o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+
 ### Removido
 
 - As ADRs 0001, 0002 e 0003. Eram decisões do template e passam para a seção abaixo. O projeto novo
