@@ -24,6 +24,7 @@ O ponto em que o projeto está fica em `PROGRESS.md`, na raiz.
 | Tokens e componentes | `design-system.md` |
 | Por que cada biblioteca | `tecnologia.md` |
 | Publicar na Vercel | `deploy.md` |
+| Primeiro deploy de produção: HTTPS, WAF, buscadores | `lancamento.md` |
 | Tabela, coluna, relação | `modelagem-dados.md` <!-- linha:supabase --> |
 | Quem lê e grava o quê | `rls-e-permissoes.md` <!-- linha:supabase --> |
 

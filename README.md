@@ -89,6 +89,7 @@ Cada uma bloqueia e diz o caminho certo: no Claude Code, no commit e no PR.
 
 ## Deploy
 
-Veja `doc/tecnico/deploy.md`.
+Veja `doc/tecnico/deploy.md`. Antes do primeiro deploy de produção, siga o checklist de
+`doc/tecnico/lancamento.md`: marcadores, HTTPS, WAF, Search Console e páginas legais.
 
 Este projeto não recebe atualizações do template: depois de criado, segue sozinho.

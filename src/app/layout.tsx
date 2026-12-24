@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from 'next'
+import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 
 import { QueryProvider } from '@/providers/QueryProvider'
+import { buildRootMetadata } from '@/utils/seo'
 
 import './globals.css'
 
-export const metadata: Metadata = {
-  title: { default: '[NOME_DO_PROJETO]', template: '%s | [NOME_DO_PROJETO]' },
-  description: '[NOME_DO_PROJETO]',
+// Nome, descrição e Open Graph vêm de constants/site.ts; a indexação, do ambiente.
+export function generateMetadata(): Metadata {
+  return buildRootMetadata()
 }
 
 // As cores da barra do navegador repetem o token `surface.sunken` (claro e escuro): mude juntas.
@@ -24,7 +26,10 @@ type Props = {
   children: ReactNode
 }
 
-export default function RootLayout({ children }: Props): ReactNode {
+export default async function RootLayout({ children }: Props): Promise<ReactNode> {
+  // Renderiza na requisição: página estática sai sem o nonce, e a CSP bloquearia os scripts dela.
+  await connection()
+
   return (
     <html lang="pt-BR">
       <body>
