@@ -31,6 +31,9 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 - Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
   o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+- `/auditar` e `/revisar-codigo` rodam no agente `revisor`, só com as ferramentas de leitura e o
+  Bash. Antes abriam o `general-purpose`, que começa com todas as ferramentas no contexto. O
+  `/revisar-codigo` passa a usar sempre Opus; antes usava o modelo da sessão.
 
 ### Removido
 

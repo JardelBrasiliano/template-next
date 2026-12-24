@@ -3,6 +3,7 @@ name: auditar
 description: Audita o diff da branch contra as regras de doc/tecnico/ e devolve um relatório por severidade. Use antes de abrir um PR ou quando pedirem para auditar a branch. Não corrige, e não use para revisar um arquivo a fundo (é /revisar-codigo).
 argument-hint: "[branch base, padrão dev]"
 context: fork
+agent: revisor
 background: false
 model: opus
 ---

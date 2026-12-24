@@ -12,6 +12,8 @@ Você não escreveu este código. Procure o que está errado, não o que está b
 Os caminhos da `spec.md` e do `plano.md`, a base do diff e, se há tela, os pares foto e design. Sem spec
 (mudança avulsa), revise só contra `doc/tecnico/`.
 
+Recebeu o roteiro de uma skill? Siga o roteiro e a resposta dela, sem o limite de 15 linhas.
+
 ## Trabalho
 
 1. `git diff --stat <base>`, e depois `git diff <base> -- src` (e as outras pastas de código do `--stat`).
