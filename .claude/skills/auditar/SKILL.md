@@ -1,27 +1,27 @@
 ---
 name: auditar
-description: Audita o diff da branch contra as regras de doc/tecnico/ e devolve um relatório por severidade. Use antes de abrir um PR ou quando pedirem para auditar a branch. Não corrige, e não use para revisar um arquivo a fundo (é /revisar-codigo).
-argument-hint: "[branch base, padrão dev]"
-context: fork
-agent: revisor
-background: false
-model: opus
+description: Confere a branch antes do PR, lendo só o que o revisor ainda não viu. Com o argumento producao, confere a segurança do que vai da dev para a main. Use antes de abrir um PR ou quando pedirem para auditar a branch. Não corrige, e não use para revisar um arquivo a fundo (é /revisar-codigo).
+argument-hint: "[branch base, padrão dev | producao [tudo]]"
+model: sonnet
 ---
 
 # auditar
 
-Só relata. Nunca edita. Base: `$ARGUMENTS`, ou `dev` se vier vazio.
+Só relata. Nunca edita. Você coordena e não abre código: quem lê é o `revisor`.
 
-1. `git diff --name-only <base>...HEAD`. Sem a branch local, use `origin/<base>`. Diff vazio? Diga e
-   pare.
-2. Separe os arquivos por categoria com `references/regras-por-categoria.md`. Leia **só** os
-   documentos das categorias que apareceram.
-3. Para cada arquivo, leia o diff e, se preciso, o arquivo. Cheque só as regras da categoria dele.
-   Componente novo ou movido: confira o lugar com `.claude/references/promocao-componente.md`.
-4. Rode as travas do PR inteiro: `node scripts/travas/todas.mjs --range <base>...HEAD`.
-5. Rode `pnpm exec eslint <arquivos .ts e .tsx do diff>` e `pnpm typecheck`. Do `typecheck`, relate só
-   erro em arquivo do diff.
-6. Responda no formato de `.claude/references/formato-relatorio.md`.
+1. `node .claude/skills/auditar/scripts/alcance.mjs $ARGUMENTS`. Deu erro? Mostre a mensagem e pare.
+2. Com a base que o passo 1 mostrou e a saída cortada (`| tail -20`), rode em paralelo:
+   `node scripts/travas/todas.mjs --range <base>...HEAD`, `pnpm lint` e `pnpm typecheck`.
+3. "Nada para ler"? **Não abra agente** e vá ao passo 5.
+4. Abra um `revisor`, com este pedido e mais nada:
 
-Arquivo renomeado ou gerado não é achado. Problema que já existia antes do diff vai numa linha no fim,
-fora do veredito.
+   ```
+   Siga o roteiro .claude/skills/auditar/<roteiro>
+   Os arquivos: node .claude/skills/auditar/scripts/alcance.mjs <os mesmos argumentos>
+   ```
+
+   O roteiro é `references/seguranca.md` com `producao`, e `references/auditoria.md` sem. O segundo se
+   apoia em `references/regras-por-categoria.md`. Não leia nenhum dos três.
+5. Responda nesta ordem: os avisos do passo 1; os checks que falharam; o relatório do `revisor` como
+   veio, sem resumir. A última linha é o veredito. Check vermelho é **BLOQUEADO**. Nada para ler e tudo
+   verde é **APROVADO**, e você diz que nenhum agente foi aberto.

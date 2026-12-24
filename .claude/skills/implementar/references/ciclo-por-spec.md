@@ -6,7 +6,7 @@ Passe caminhos e comandos aos agentes, nunca conteúdo colado. Guarde só o resu
 | --- | --- | --- | --- |
 | Plano | `planejador` | `node .claude/skills/plano/scripts/pacote.mjs NNN` e os cuidados do dono que valem para ela | tarefas, riscos, perguntas |
 | Tarefa N | `implementador` | `node .claude/skills/implementar/scripts/bloco.mjs NNN N` | FEITA ou PARADA, critério → teste |
-| Revisão | `revisor` | caminhos da `spec.md` e do `plano.md`, base do diff, pares foto e design | veredito |
+| Revisão | `revisor` | caminhos da `spec.md` e do `plano.md`, base do diff, pares foto e design | veredito e a linha `Revisado:` |
 
 Uma tarefa por vez, em ordem. O pedido ao agente cabe em 3 linhas: ele já sabe o ciclo.
 
@@ -41,7 +41,8 @@ Anote o hash antes da primeira tarefa da spec. Perdeu? É o commit anterior ao q
 1. Junte os achados Crítico e Alto e os checks vermelhos numa lista só.
 2. Um `implementador` novo recebe a lista, não o pacote. Commit: `fix(escopo): ...`.
 3. Rode os checks e confira cada achado você mesmo, pelo teste novo ou pela foto nova. Chame o `revisor`
-   de novo só se havia **Crítico**.
+   de novo só se havia **Crítico**. A linha `Revisado:` vai para o commit como veio, uma por revisão:
+   o `/auditar` lê a correção que ela não cobre.
 4. **No máximo 2 voltas.** Ainda falha: pare.
 
 Médio e Baixo não seguram a spec. Corrija os de uma linha; o resto vai para o relatório.

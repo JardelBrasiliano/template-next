@@ -33,12 +33,18 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 - A trava de segredos recusa chave colada em qualquer arquivo de texto: pagamento, banco, IA, e-mail,
   nuvem, GitHub e chave privada. Os formatos estão em `scripts/travas/segredos.mjs`. Antes só olhava o
   nome das variáveis `NEXT_PUBLIC_`. A mensagem diz o tipo e a linha, nunca o valor.
+- `/auditar producao`: antes do PR para a `main`, o `revisor` confere acesso a dado de outra conta, rotas,
+  login, pagamento e gasto de API. Um script escolhe os arquivos sensíveis que mudaram e, sem nenhum, não
+  abre agente. No primeiro lançamento, ou com `producao tudo`, lê todos.
 - Job `pacotes` no CI: `pnpm audit --prod --audit-level high`, só no PR para a `main`.
 
 ### Mudado
 
 - Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
   o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+- O `/auditar` lê só os commits que o `revisor` ainda não viu e avisa quando há mudança sem commit. O
+  commit que fecha a spec leva a linha `Revisado: <base>..<fim>`. Sem a linha, como em projeto existente,
+  ele lê tudo. A skill coordena em Sonnet e só abre o agente quando há o que ler.
 - `/auditar` e `/revisar-codigo` rodam no agente `revisor`, só com as ferramentas de leitura e o
   Bash. Antes abriam o `general-purpose`, que começa com todas as ferramentas no contexto. O
   `/revisar-codigo` passa a usar sempre Opus; antes usava o modelo da sessão.

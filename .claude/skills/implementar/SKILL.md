@@ -42,12 +42,13 @@ Leia `references/ciclo-por-spec.md` e siga:
 
 1. `marcar-status.mjs NNN concluída`, uma linha em "Últimas entregas" do `PROGRESS.md`
    (`- AAAA-MM-DD: spec NNN, o que a pessoa já consegue fazer`), próximo passo em dia,
-   `node scripts/rotacionar-progresso.mjs` e commit.
+   `node scripts/rotacionar-progresso.mjs` e commit, com a linha `Revisado:` do `revisor` no corpo.
 2. **Pare aqui**, mesmo no modo `mvp`: depois do `concluída`, a trava recusa agente novo nesta sessão.
    Até 12 linhas: o que a pessoa já faz, commits, veredito, o que não foi testado, o que testar à mão.
 3. Diga como seguir. Ajuste no que ficou pronto: `/clear` e `/ajustes NNN <o que mudar>`. Falta spec no
    MVP: `/clear` e depois digitar `/implementar mvp`. Era a última do MVP? Lembre de `pnpm mvp:limpar`,
-   que lista os arquivos do MVP e o código sem uso, e só apaga com `--aplicar`. Acabou:
+   que lista os arquivos do MVP e o código sem uso, e só apaga com `--aplicar`. Acabou: `/clear`,
+   `/auditar`, e o dono roda:
 
    ```
    git push -u origin <branch>

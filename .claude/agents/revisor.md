@@ -37,3 +37,6 @@ Confirme cada achado lendo o código em volta. Na dúvida, descarte ou ponha em 
 
 No formato de `.claude/references/formato-relatorio.md`. Mais achados do que cabem? Todos os Críticos
 e Altos, e a contagem do resto. A última linha é o veredito.
+
+Revisou uma spec? A linha antes do veredito é `Revisado: <base>..<fim>`, com a base que você recebeu e o
+`HEAD` de agora, em `git rev-parse --short`. O `/auditar` não relê esse trecho.
