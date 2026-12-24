@@ -12,9 +12,10 @@ Pedido: `$ARGUMENTS`. A spec diz **o quê**; o como fica no plano.
 
 1. Cabe aqui? Mais de 3 telas, regra de negócio nova ou dúvida sobre valor: pare e sugira `/briefing`.
 2. Na `main` ou na `dev`, crie a branch `feat/NNN-nome` a partir da `dev`.
-3. Leia no máximo: um documento de `doc/tecnico/` do assunto, a spec mais parecida e, se houver regra
-   de negócio, a seção dela em `doc/produto/produto.md`.
-4. Pergunte o que muda o resultado, até 3 perguntas numa rodada só, com recomendação.
+3. Leia no máximo: um documento de `doc/tecnico/` do assunto, a spec mais parecida e, de
+   `doc/produto/produto.md`, o "Objetivo" e a seção da regra de negócio, se houver.
+4. Pergunte o que muda o resultado, até 3 perguntas numa rodada só, com recomendação. Viu uma versão
+   menor, ou algo que ajuda mais o objetivo pelo mesmo esforço? Uma das perguntas é essa.
 5. `node .claude/skills/briefing/scripts/nova-spec.mjs <nome> "<Título>"`.
 6. Preencha a `spec.md`. Para os critérios, leia `references/bons-criterios.md`. Preencha
    "Telas de referência" com as imagens de `doc/produto/design/telas.md`; tela nova sem imagem, pergunte ao

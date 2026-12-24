@@ -38,6 +38,9 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
   perguntas e o corte do MVP a ele. KPI, meta e prazo viram opcionais, e a "ação principal" ocupa o
   lugar da métrica norte. Nos modelos de spec e de roadmap, o campo `kpi` passa a ser `ajuda`. Projeto
   existente não precisa mudar nada: nenhum script lê esse campo.
+- O `critico-de-produto` recebe a fase (antes de lançar ou no ar) e escolhe 2 ou 3 áreas entre produto,
+  técnico, growth, negócio e risco. Traz o argumento mais forte contra a ideia e uma alternativa para
+  cada problema. Aconselha e não bloqueia. A `/spec` contesta quando vê uma versão menor ou melhor.
 
 ### Removido
 
