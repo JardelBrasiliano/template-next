@@ -46,6 +46,11 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
   técnico, growth, negócio e risco. Traz o argumento mais forte contra a ideia e uma alternativa para
   cada problema. Aconselha e não bloqueia. A `/spec` contesta quando vê uma versão menor ou melhor.
 
+### Corrigido
+
+- O pacote do `/ajustes` lista os arquivos de uma spec que já está em `doc/specs/concluidas/`. A lista
+  vinha vazia, ou com o que mudou depois do fechamento.
+
 ### Removido
 
 - As ADRs 0001, 0002 e 0003. Eram decisões do template e passam para a seção abaixo. O projeto novo

@@ -281,6 +281,31 @@ describe('specs concluídas', () => {
       specs: { spec: string; status: string }[]
     }
 
+  it('o /ajustes acha os arquivos da concluída, sem os das specs seguintes', () => {
+    repo.gravar('doc/specs/906-ajustada/spec.md', spec('aprovada', TELAS))
+    repo.gravar('doc/specs/906-ajustada/plano.md', PLANO)
+    repo.commit('docs(specs): spec 906')
+    repo.gravar('src/features/ajustada/index.ts', 'x')
+    repo.commit('feat: tarefa da 906')
+    expect(marcar('906', 'concluída').codigo).toBe(0)
+    repo.commit('chore: fecha a 906')
+    repo.gravar('src/features/seguinte/index.ts', 'x')
+    repo.commit('feat: outra spec')
+    repo.gravar(
+      'doc/specs/concluidas/906-ajustada/ajustes.md',
+      '# Ajustes da spec 906\n\n## Rodada 1: 2026-01-02\n\n- [ ] Feita\n\n1. **Selo:** maior\n',
+    )
+
+    const { texto } = repo.node('.claude/skills/ajustes/scripts/ajustes.mjs', [
+      '906',
+      'pacote',
+      '1',
+    ])
+
+    expect(texto).toContain('src/features/ajustada/index.ts')
+    expect(texto).not.toContain('src/features/seguinte/index.ts')
+  })
+
   it('concluir move a pasta para concluidas/, e reabrir a traz de volta', () => {
     repo.gravar('doc/specs/905-fim/spec.md', spec('aprovada', TELAS))
     repo.gravar('doc/specs/905-fim/plano.md', PLANO)
@@ -310,8 +335,8 @@ describe('specs concluídas', () => {
   })
 
   it('o /retomar conta a concluída das duas pastas', () => {
-    // 904 está concluída na raiz, escrita à mão; 909, em concluidas/.
-    expect(repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto).toContain('2 concluída')
+    // 904 está concluída na raiz, escrita à mão; 906 e 909, em concluidas/.
+    expect(repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto).toContain('3 concluída')
   })
 })
 
