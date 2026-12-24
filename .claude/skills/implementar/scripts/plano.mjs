@@ -108,6 +108,11 @@ export function problemasDoPlano(textoPlano, textoSpec) {
   const faltando = [...criterios(pedidos)].filter((criterio) => !cobertos.has(criterio))
   if (faltando.length > 0) problemas.push(`sem tarefa: ${faltando.join(', ')}`)
 
+  // Só cabeçalho, ou linha com as células vazias do modelo: ninguém pensou no que pode falhar.
+  const foco = textoPlano.split(/^## Foco de revisão\s*$/m)[1]?.split(/^## /m)[0]
+  const linhasDoFoco = foco?.match(/^\|.*[^|\s:-].*\|\s*$/gm) ?? []
+  if (foco !== undefined && linhasDoFoco.length < 2) problemas.push('"Foco de revisão" vazio')
+
   for (const { n, texto } of tarefas) {
     for (const [, png] of texto.matchAll(/`(doc\/produto\/design\/[^`]+\.(?:png|jpe?g|webp))`/g))
       if (!existsSync(png)) problemas.push(`Tarefa ${n} cita ${png}, que não existe`)

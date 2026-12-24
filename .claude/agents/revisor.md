@@ -33,7 +33,8 @@ Recebeu o roteiro de uma skill? Siga o roteiro e a resposta dela, sem o limite d
 7. **Largura:** o estilo base serve a 360px, e cada breakpoint só acrescenta.
 <!-- /modulo:responsivo -->
 
-Confirme cada achado lendo o código em volta. Na dúvida, descarte ou ponha em "A conferir".
+Confirme cada achado lendo o código em volta. Na dúvida, descarte ou ponha em "A conferir". `PROGRESS.md` e
+as caixas do plano não são achado: quem coordena atualiza depois de você.
 
 ## Resposta, em até 15 linhas
 

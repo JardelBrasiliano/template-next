@@ -114,6 +114,20 @@ describe('bloco.mjs', () => {
     repo.gravar('doc/specs/901-pedidos/plano.md', PLANO)
   })
 
+  it('aponta o foco de revisão que ficou como no modelo', () => {
+    const modelo = readFileSync(join(repo.pasta, 'doc/specs/_modelo/plano.md'), 'utf8')
+    const foco = /## Foco de revisão[\s\S]*?(?=\n## Tarefas)/.exec(modelo)?.[0] ?? 'sem a seção'
+    const com = (secao: string): string => PLANO.replace('## Tarefas', `${secao}\n\n## Tarefas`)
+
+    repo.gravar('doc/specs/901-pedidos/plano.md', com(foco))
+    expect(situacao().problemas).toEqual(['"Foco de revisão" vazio'])
+
+    repo.gravar('doc/specs/901-pedidos/plano.md', com(`${foco}\n| clique duplo | \`grava uma\` |`))
+    expect(situacao().problemas).toEqual([])
+
+    repo.gravar('doc/specs/901-pedidos/plano.md', PLANO)
+  })
+
   it('marca a tarefa feita, e o /retomar diz o comando para continuar', () => {
     const resumo = (): string => repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto
 
@@ -252,6 +266,7 @@ describe('pacote.mjs', () => {
     expect(codigo).toBe(0)
     expect(texto).toContain('CA3. Três')
     expect(texto).toContain('RN01.** Soma tudo')
+    expect(texto).toContain('# Falhas que mais escapam')
     expect(texto).not.toContain('segredo do histórico')
     expect(texto).toContain('src/features/pedidos/Pedidos/\n')
     expect(texto).toContain('src/features/pedidos/Pedidos/_hooks/: useTotal.ts')

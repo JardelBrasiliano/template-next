@@ -42,6 +42,9 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 - Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
   o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+- O `planejador` recebe a lista das falhas que mais escaparam nas revisões (envio duplo, falta de internet,
+  cache velho, texto de falha) e decide as que valem para a spec em "Foco de revisão". O `bloco.mjs` acusa
+  o foco vazio. O `revisor` deixa de cobrar o `PROGRESS.md`, que só muda depois dele.
 - O `/implementar` dá duas tarefas pequenas e seguidas ao mesmo `implementador`, com um commit. Quem junta
   é o `bloco.mjs`: até 10 arquivos e 6 critérios somados, sem misturar banco e tela.
 - `revisor` e `critico-de-produto` têm `effort: high` e limite de turnos (30 e 12), para não herdar um nível
