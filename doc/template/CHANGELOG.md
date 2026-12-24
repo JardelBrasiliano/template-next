@@ -42,6 +42,10 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 - Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
   o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+- Sem internet, a gravação falha na hora e a tela mostra o erro: `getQueryClient()` liga
+  `networkMode: 'always'` nas mutations. Antes ela ficava pausada em "Salvando" e saía sozinha quando a
+  rede voltava. Projeto existente pode tirar o `networkMode` repetido nas telas. Quem conta com o envio
+  adiado declara `networkMode: 'online'` na mutation.
 - O `planejador` recebe a lista das falhas que mais escaparam nas revisões (envio duplo, falta de internet,
   cache velho, texto de falha) e decide as que valem para a spec em "Foco de revisão". O `bloco.mjs` acusa
   o foco vazio. O `revisor` deixa de cobrar o `PROGRESS.md`, que só muda depois dele.

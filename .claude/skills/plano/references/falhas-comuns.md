@@ -7,7 +7,7 @@ se aplica? Não cite.
 | A spec tem | O que escapa | Decida |
 | --- | --- | --- |
 | botão que grava | entre o sucesso e a troca de página ele volta a ficar ativo, e o segundo clique grava de novo | ocupado com `isPending \|\| isSuccess` |
-| gravação ou busca que pode falhar | sem internet o TanStack Query pausa: a tela fica em "Salvando", a mensagem não aparece e o envio sai sozinho depois | `networkMode: 'always'`, e teste com `onlineManager.setOnline(false)` |
+| busca que libera uma ação, como "Remover" | sem internet ela pausa, sem erro, e a tela confia no cache | `networkMode: 'always'` nessa query (na gravação já é o padrão), e teste com `onlineManager.setOnline(false)` |
 | formulário de edição | abre com o valor velho do cache, ou uma busca repetida apaga o que foi digitado | esperar só a primeira busca, e não desmontar o formulário depois |
 | busca ou filtro | "nada cadastrado" e "nada com esse filtro" saem com o mesmo texto | os dois textos |
 | mensagem de falha | a spec não traz o texto, e quem executa inventa | o texto exato, com o que fazer |
