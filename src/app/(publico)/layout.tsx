@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { JsonLd } from '@/components/JsonLd'
+import { SiteFooter } from '@/components/SiteFooter'
 import { buildSiteJsonLd } from '@/utils/seo'
 
 type Props = {
@@ -13,6 +14,7 @@ export default function PublicLayout({ children }: Props): ReactNode {
     <>
       <JsonLd data={buildSiteJsonLd()} />
       {children}
+      <SiteFooter />
     </>
   )
 }

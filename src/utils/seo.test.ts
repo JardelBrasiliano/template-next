@@ -44,7 +44,11 @@ describe('seo', () => {
     it('o sitemap traz as rotas públicas com o endereço completo', () => {
       production()
 
-      expect(buildSitemap()).toEqual([{ url: 'https://exemplo.com.br/' }])
+      expect(buildSitemap()).toEqual([
+        { url: 'https://exemplo.com.br/' },
+        { url: 'https://exemplo.com.br/privacidade' },
+        { url: 'https://exemplo.com.br/termos' },
+      ])
     })
 
     it('a metadata libera a indexação e não fixa canonical no layout', () => {

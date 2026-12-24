@@ -17,7 +17,7 @@ export const SITE = {
 } as const
 
 /** Rotas públicas que entram no sitemap. Acrescente cada página pública nova do grupo `(publico)`. */
-export const PUBLIC_ROUTES: readonly string[] = ['/']
+export const PUBLIC_ROUTES: readonly string[] = ['/', '/privacidade', '/termos']
 
 /**
  * Começo das rotas do grupo `(app)`, a área logada. Ficam fora do robots e exigem sessão.

@@ -1,0 +1,6 @@
+# Como relatar uma falha de segurança neste site (RFC 9116). Troque cada [MARCADOR] antes de
+# publicar e renove o Expires a cada ano (doc/tecnico/lancamento.md).
+Contact: mailto:[EMAIL_DE_SEGURANCA]
+Expires: [AAAA-MM-DD]T23:59:59.000Z
+Preferred-Languages: pt, en
+Canonical: https://[DOMINIO]/.well-known/security.txt

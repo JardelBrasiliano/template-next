@@ -1,0 +1,26 @@
+# Abre PR para a dev quando sai versão nova de pacote ou de action. Liga também os alertas de
+# segurança no GitHub: Settings > Code security > Dependabot alerts (doc/tecnico/lancamento.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    # Um PR por semana para as versões menores; versão maior vem em PR próprio, para ser lida.
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
