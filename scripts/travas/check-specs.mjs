@@ -1,7 +1,9 @@
 // Spec aprovada é congelada: só muda o status, ou o texto com entrada nova na seção "Histórico".
+// Spec que muda de pasta (para doc/specs/concluidas/ e de volta) é conferida no lugar novo.
 import { executar } from './nucleo.mjs'
 import { statusSpec } from './regras.mjs'
 
+const pastaDaSpec = (/** @type {string} */ caminho) => /\d{3}-[^/]+\/spec\.md$/.exec(caminho)?.[0]
 const semStatus = (/** @type {string} */ texto) => texto.replace(/^status:.*$/m, '')
 const historico = (/** @type {string} */ texto) =>
   (texto.split(/^## Histórico\s*$/m)[1] ?? '').split('\n').filter((linha) => /^- \S/.test(linha))
@@ -9,12 +11,19 @@ const historico = (/** @type {string} */ texto) =>
 /** @type {import('./tipos').Conferir} */
 export function conferir({ alterados, antes, depois }, travas) {
   const ehSpec = new RegExp(travas.specs)
+  // Com --no-renames, mover é apagar num lugar e criar no outro: o par é a mesma NNN-nome/spec.md.
+  const novas = new Map(
+    alterados
+      .filter(({ status, caminho }) => status === 'A' && ehSpec.test(caminho))
+      .map(({ caminho }) => [pastaDaSpec(caminho), caminho]),
+  )
   return alterados
     .filter(({ status, caminho }) => status !== 'A' && ehSpec.test(caminho))
-    .flatMap(({ caminho }) => {
+    .flatMap(({ status, caminho }) => {
       const velha = antes(caminho)
       if (velha === null || statusSpec(velha) === 'rascunho') return []
-      const nova = depois(caminho)
+      const destino = status === 'D' ? novas.get(pastaDaSpec(caminho)) : undefined
+      const nova = depois(destino ?? caminho)
       if (nova !== null) {
         if (semStatus(nova) === semStatus(velha)) return []
         const registradas = new Set(historico(velha))

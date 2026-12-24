@@ -14,11 +14,11 @@ src/
 ├── components/<Nome>/        com lógica, de telas de domínios diferentes
 ├── services/<dominio>/       <dominio>.{types,api,mutations,keys,queries,errors,source}.ts, index.ts
 ├── @design-system/           tokens/, atoms/, molecules/, organisms/, templates/
-├── @supabase/                client.ts, server.ts, database.types.ts <!-- linha:supabase -->
+├── @supabase/                client.ts, server.ts, session.ts, database.types.ts <!-- linha:supabase -->
 ├── providers/<Nome>/
 ├── hooks/  utils/  constants/
 ├── env.ts  env.server.ts     variáveis públicas e do servidor
-├── proxy.ts                  renova a sessão e redireciona <!-- linha:supabase -->
+├── proxy.ts                  CSP com nonce e os passos do módulo, como a sessão
 └── styled-system/            gerado pelo Panda, fora do git
 ```
 
@@ -56,6 +56,8 @@ que atualiza este arquivo e a lista em `.claude/travas/travas.json`.
 
 | Arquivo | Onde |
 | --- | --- |
-| `page.tsx` | toda rota, com `metadata` do título |
+| `page.tsx` | toda rota, com `metadata` do título. A pública declara `alternates.canonical` |
+| `(publico)/`, `(app)/` | página pública, que entra em `PUBLIC_ROUTES`, e área logada, com `noindex` e o prefixo em `APP_ROUTE_PREFIXES` (`constants/site.ts`) |
+| `robots.ts`, `sitemap.ts`, `manifest.ts`, `icon`, `opengraph-image` | raiz de `app/`, chamando `utils/seo.ts`. Nada com extensão de `scripts/waf.mjs` |
 | `error.tsx` | raiz e um por grupo, usando `components/ErrorScreen` |
 | `not-found.tsx` | raiz, e no segmento de uma entidade (`[id]`) com volta para a lista |

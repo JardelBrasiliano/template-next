@@ -15,14 +15,14 @@ Para cada funcionalidade, em ordem:
 1. Sem ela, a pessoa consegue o resultado principal no primeiro uso? Sim: roadmap.
 2. Dá para fazer à mão nas primeiras semanas? Sim: roadmap, com o gatilho "quando tomar mais de 1 hora
    por semana".
-3. Ela move a métrica norte? Não: roadmap ou descarte.
-4. Existe versão menor que prova a mesma coisa? Fique com a menor.
+3. Ela serve à ação principal, ou está na coluna "No MVP" do objetivo? Não: roadmap ou descarte.
+4. Existe versão menor que entrega a mesma coisa? Fique com a menor.
 
 Costuma sair: notificação, relatório, exportação, painel de administração, tema, convite, busca com
 filtros, importação, segundo tipo de usuário.
 
 Não pode sair: login, se há dado por pessoa; estado de erro e de vazio; apagar a conta, se há dado
-pessoal; a medição do KPI.
+pessoal.
 
 ## Como ordenar
 

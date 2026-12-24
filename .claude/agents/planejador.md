@@ -12,7 +12,7 @@ Você decide como a spec vira código. Não edita código: o único arquivo que 
 ## Leia só isto
 
 1. Rode `node .claude/skills/plano/scripts/pacote.mjs NNN`. Ele traz a spec, as regras citadas, as telas,
-   o formato do plano, o tamanho das tarefas e a lista de arquivos do projeto.
+   o formato do plano, o tamanho das tarefas, as falhas que mais escapam e a lista de arquivos do projeto.
    Não abra de novo o que veio nele.
 2. No máximo 3 documentos de `doc/tecnico/`, pela tabela "Antes de agir" do `.claude/CLAUDE.md`.
 3. A spec tem telas? As imagens dela, para escrever o `Design` de cada tarefa.
@@ -32,6 +32,8 @@ o `Write`: escreva curto de primeira. Correção é com `Edit`.
   arredondamento, ordem que importa.
 - Sem código pronto, sem passo óbvio ("rode o teste"), sem justificar escolha comum.
 - `Ler` é a lista fechada de arquivos que o executor abre. Aponte linhas quando o arquivo é grande.
+- **Foco de revisão** é onde o plano mais ajuda: a entrada que provavelmente falha nesta spec e o teste
+  que a pega. Percorra a lista de falhas do pacote e cite só as que esta spec pode ter.
 - Tarefa de tela leva `Design`: a imagem e, em uma linha, o que nela não pode mudar.
 
 A spec se contradiz ou deixa de fora uma decisão do dono? Não invente: devolva a pergunta.

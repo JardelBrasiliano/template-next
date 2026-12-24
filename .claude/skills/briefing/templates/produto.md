@@ -21,21 +21,18 @@
 
 ## Objetivo
 
-[o resultado do produto nos próximos 3 a 6 meses]
+- **Tipo:** [receita, uso, aprendizado ou cliente]
+- **O que o dono quer ver acontecer:** [uma frase]
+- **Ação principal:** [o que a pessoa faz quando tira proveito do produto]
+- **Receita:** [quem paga, quanto e como, ou "não é o objetivo"]
 
-## Metas
+## Números
 
-1. [resultado com número] até AAAA-MM-DD
+[opcional: o dono não quis? Apague a seção]
 
-## KPIs
-
-| KPI | Definição | Como medir | Linha de base | Alvo | Prazo |
-| --- | --- | --- | --- | --- | --- |
-| | | | | | |
-
-## Métrica norte
-
-[o único número que mostra que o produto entrega valor]
+| Número | De onde sai | Alvo, se houver |
+| --- | --- | --- |
+| | | |
 
 ## Regras de negócio
 

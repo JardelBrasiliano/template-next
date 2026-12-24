@@ -5,9 +5,14 @@
 //   node .claude/skills/ajustes/scripts/ajustes.mjs NNN --feita R    marca a rodada como feita
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { basename, dirname } from 'node:path'
 
-import { acharSpec, corpoDaSpec, regrasCitadas } from '../../implementar/scripts/specs.mjs'
+import {
+  acharSpec,
+  CONCLUIDAS,
+  corpoDaSpec,
+  regrasCitadas,
+} from '../../implementar/scripts/specs.mjs'
 
 const MODELO = 'doc/specs/_modelo/ajustes.md'
 const PASTAS = ['src', 'tests']
@@ -66,12 +71,20 @@ function problemasDa(rodada) {
   return problemas
 }
 
-/** Arquivos que a spec mudou desde o commit anterior ao plano (ou à spec, sem plano). */
+/**
+ * Arquivos que a spec mudou, do commit anterior ao plano (ou à spec, sem plano) até ela ser concluída.
+ * Para o git, mudar de pasta é criar o arquivo de novo: a origem se procura nas duas pastas, e a entrada
+ * em concluidas/ marca o fim.
+ */
 function arquivosDaSpec() {
-  const origem = existsSync(spec.plano) ? spec.plano : spec.spec
-  const primeiro = git('log', '--diff-filter=A', '--format=%H', '--', origem).split('\n').pop()
+  const nome = basename(spec.pasta)
+  const criado = (...caminhos) =>
+    git('log', '--diff-filter=A', '--format=%H', '--', ...caminhos).split('\n')
+  const origem = basename(existsSync(spec.plano) ? spec.plano : spec.spec)
+  const primeiro = criado(`doc/specs/${nome}/${origem}`, `${CONCLUIDAS}/${nome}/${origem}`).pop()
   if (!primeiro) return []
-  return git('diff', '--name-only', `${primeiro}~1`, 'HEAD', '--', ...PASTAS)
+  const concluida = spec.pasta.startsWith(CONCLUIDAS) && criado(spec.spec)[0]
+  return git('diff', '--name-only', `${primeiro}~1`, concluida || 'HEAD', '--', ...PASTAS)
     .split('\n')
     .filter(Boolean)
 }

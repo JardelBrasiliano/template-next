@@ -159,9 +159,29 @@ function desligar(nome, modulo) {
   // O módulo religável guarda os arquivos dele para uma próxima vez.
   if (modulo.religavel) return
   apagar(`modules/${nome}`)
+  tirarDoManifesto(nome, modulo)
   for (const rel of listarTextos()) {
     if (existsSync(caminho(rel))) gravar(rel, tirarTrechos(ler(rel), nome, rel), `sem ${nome}`)
   }
+}
+
+// O manifesto da atualização do template não cita arquivo de módulo que saiu. Tira a linha da regra,
+// sem reformatar o resto.
+function tirarDoManifesto(nome, modulo) {
+  const manifesto = 'doc/template/manifesto.json'
+  if (!existsSync(caminho(manifesto))) return
+  const doModulo = (padrao) =>
+    modulo.files.some((arquivo) => padrao === arquivo || padrao.startsWith(`${arquivo}/`))
+  const texto = ler(manifesto)
+    .split('\n')
+    .filter((linha) => {
+      const padrao = /^\s*\["[a-z]+",\s*"([^"]+)"\],?\s*$/.exec(linha)?.[1]
+      return !padrao || !doModulo(padrao)
+    })
+    .join('\n')
+    .replace(/,(\s*\n\s*\])/, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+  gravar(manifesto, texto, `sem ${nome}`)
 }
 
 function ligar(nome, modulo) {

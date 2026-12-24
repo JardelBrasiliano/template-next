@@ -2,8 +2,6 @@
   "files": [
     "supabase",
     "src/@supabase",
-    "src/proxy.ts",
-    "src/proxy.test.ts",
     "doc/tecnico/rls-e-permissoes.md",
     "doc/tecnico/modelagem-dados.md",
     "scripts/gerar-tipos-banco.mjs",

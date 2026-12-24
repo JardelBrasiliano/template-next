@@ -66,6 +66,8 @@ const partes = [
   ler('doc/specs/_modelo/plano.md') ?? '(sem modelo)',
   '===== TAMANHO DAS TAREFAS =====',
   ler('.claude/skills/plano/references/granularidade.md') ?? '',
+  '===== FALHAS QUE MAIS ESCAPAM =====',
+  ler('.claude/skills/plano/references/falhas-comuns.md') ?? '',
   '===== DOCUMENTOS DE doc/tecnico/ (abra até 3, pela tabela do CLAUDE.md) =====',
   docs.join(', '),
   `===== ARQUIVOS (${PASTAS.join(', ')}) =====`,

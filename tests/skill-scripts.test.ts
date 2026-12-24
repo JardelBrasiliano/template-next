@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -114,6 +114,20 @@ describe('bloco.mjs', () => {
     repo.gravar('doc/specs/901-pedidos/plano.md', PLANO)
   })
 
+  it('aponta o foco de revisão que ficou como no modelo', () => {
+    const modelo = readFileSync(join(repo.pasta, 'doc/specs/_modelo/plano.md'), 'utf8')
+    const foco = /## Foco de revisão[\s\S]*?(?=\n## Tarefas)/.exec(modelo)?.[0] ?? 'sem a seção'
+    const com = (secao: string): string => PLANO.replace('## Tarefas', `${secao}\n\n## Tarefas`)
+
+    repo.gravar('doc/specs/901-pedidos/plano.md', com(foco))
+    expect(situacao().problemas).toEqual(['"Foco de revisão" vazio'])
+
+    repo.gravar('doc/specs/901-pedidos/plano.md', com(`${foco}\n| clique duplo | \`grava uma\` |`))
+    expect(situacao().problemas).toEqual([])
+
+    repo.gravar('doc/specs/901-pedidos/plano.md', PLANO)
+  })
+
   it('marca a tarefa feita, e o /retomar diz o comando para continuar', () => {
     const resumo = (): string => repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto
 
@@ -126,6 +140,63 @@ describe('bloco.mjs', () => {
     expect(situacao().pendentes).toEqual([])
     expect(resumo()).toContain('falta conferir e revisar')
   })
+})
+
+describe('grupos de tarefas do bloco.mjs', () => {
+  const tarefa = (n: number, campos: string, feita = ' '): string =>
+    `### Tarefa ${n}: t${n}\n\n- [${feita}] Feita\n${campos}\n`
+  const grupos = (...tarefas: string[]): string[] => {
+    repo.gravar(
+      'doc/specs/901-pedidos/plano.md',
+      `# Plano\n\n## Tarefas\n\n${tarefas.join('\n')}\n## Riscos\n\nNenhum.\n`,
+    )
+    return (JSON.parse(bloco('901').texto) as { grupos: string[] }).grupos
+  }
+  const arquivos = (total: number, letra: string): string =>
+    Array.from({ length: total }, (_, i) => `\`src/utils/${letra}${i}.ts\``).join(', ')
+  const pequena = (letra: string, cobre = 'CA1'): string =>
+    `- **Cobre:** ${cobre}\n- **Cria:** ${arquivos(2, letra)} · **Altera:** \`src/env.ts\``
+
+  afterAll(() => repo.gravar('doc/specs/901-pedidos/plano.md', PLANO))
+
+  it('junta de duas em duas as pequenas e seguidas', () => {
+    expect(
+      grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b')), tarefa(3, pequena('c'))),
+    ).toEqual(['1 2', '3'])
+  })
+
+  it('conta só as pendentes, e não junta as que não são seguidas', () => {
+    expect(
+      grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b'), 'x'), tarefa(3, pequena('c'))),
+    ).toEqual(['1', '3'])
+  })
+
+  it('para em 10 arquivos e em 6 critérios, sem contar teste', () => {
+    const com = (total: number): string =>
+      `- **Cobre:** CA1\n- **Cria:** ${arquivos(total, 'x')}, \`src/utils/x0.test.ts\``
+
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, com(7)))).toEqual(['1 2'])
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, com(8)))).toEqual(['1', '2'])
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b', 'CA2 a CA6')))).toEqual(['1 2'])
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b', 'CA2 a CA7')))).toEqual([
+      '1',
+      '2',
+    ])
+  })
+
+  it('não junta tarefa sem lista de arquivos', () => {
+    expect(grupos(tarefa(1, '- **Cobre:** CA1'), tarefa(2, pequena('b')))).toEqual(['1', '2'])
+  })
+  // modulo:supabase
+
+  it('não junta banco com tela', () => {
+    const banco = '- **Cobre:** CA1\n- **Cria:** `supabase/migrations/1_x.sql`'
+    const tela = `${pequena('b')}\n- **Design:** \`${PNG}\``
+
+    expect(grupos(tarefa(1, banco), tarefa(2, tela))).toEqual(['1', '2'])
+    expect(grupos(tarefa(1, banco), tarefa(2, pequena('b')))).toEqual(['1 2'])
+  })
+  // /modulo:supabase
 })
 
 describe('marcar-status.mjs', () => {
@@ -195,6 +266,7 @@ describe('pacote.mjs', () => {
     expect(codigo).toBe(0)
     expect(texto).toContain('CA3. Três')
     expect(texto).toContain('RN01.** Soma tudo')
+    expect(texto).toContain('# Falhas que mais escapam')
     expect(texto).not.toContain('segredo do histórico')
     expect(texto).toContain('src/features/pedidos/Pedidos/\n')
     expect(texto).toContain('src/features/pedidos/Pedidos/_hooks/: useTotal.ts')
@@ -268,5 +340,87 @@ describe('ajustes.mjs', () => {
     expect(readFileSync(join(repo.pasta, AJUSTES), 'utf8')).toContain('a partir de `R$` 30\n')
     expect(resumo()).not.toContain('/ajustes 904')
     expect(ajustes('nova').texto).toContain('Rodada 2')
+  })
+})
+
+describe('specs concluídas', () => {
+  const existe = (rel: string): boolean => existsSync(join(repo.pasta, rel))
+  const novaSpec = (...args: string[]): Saida =>
+    repo.node('.claude/skills/briefing/scripts/nova-spec.mjs', args)
+  const estado = (): { proximoNumero: string; specs: { spec: string; status: string }[] } =>
+    JSON.parse(repo.node('.claude/skills/briefing/scripts/estado.mjs').texto) as {
+      proximoNumero: string
+      specs: { spec: string; status: string }[]
+    }
+
+  it('o /ajustes acha os arquivos da concluída, sem os das specs seguintes', () => {
+    repo.gravar('doc/specs/906-ajustada/spec.md', spec('aprovada', TELAS))
+    repo.gravar('doc/specs/906-ajustada/plano.md', PLANO)
+    repo.commit('docs(specs): spec 906')
+    repo.gravar('src/features/ajustada/index.ts', 'x')
+    repo.commit('feat: tarefa da 906')
+    expect(marcar('906', 'concluída').codigo).toBe(0)
+    repo.commit('chore: fecha a 906')
+    repo.gravar('src/features/seguinte/index.ts', 'x')
+    repo.commit('feat: outra spec')
+    repo.gravar(
+      'doc/specs/concluidas/906-ajustada/ajustes.md',
+      '# Ajustes da spec 906\n\n## Rodada 1: 2026-01-02\n\n- [ ] Feita\n\n1. **Selo:** maior\n',
+    )
+
+    const { texto } = repo.node('.claude/skills/ajustes/scripts/ajustes.mjs', [
+      '906',
+      'pacote',
+      '1',
+    ])
+
+    expect(texto).toContain('src/features/ajustada/index.ts')
+    expect(texto).not.toContain('src/features/seguinte/index.ts')
+  })
+
+  it('concluir move a pasta para concluidas/, e reabrir a traz de volta', () => {
+    repo.gravar('doc/specs/905-fim/spec.md', spec('aprovada', TELAS))
+    repo.gravar('doc/specs/905-fim/plano.md', PLANO)
+    repo.commit('docs(specs): spec 905')
+
+    expect(marcar('905', 'concluída').codigo).toBe(0)
+    expect(existe('doc/specs/905-fim')).toBe(false)
+    expect(
+      readFileSync(join(repo.pasta, 'doc/specs/concluidas/905-fim/spec.md'), 'utf8'),
+    ).toContain('status: concluída')
+    expect(existe('doc/specs/concluidas/905-fim/plano.md')).toBe(true)
+
+    expect(marcar('905', 'rascunho', '--motivo=faltou o vazio').codigo).toBe(0)
+    expect(existe('doc/specs/concluidas/905-fim')).toBe(false)
+    expect(readFileSync(join(repo.pasta, 'doc/specs/905-fim/spec.md'), 'utf8')).toContain(
+      'reaberta. faltou o vazio',
+    )
+  })
+
+  it('o número da spec nova conta as concluídas, e o nome não se repete', () => {
+    repo.gravar('doc/specs/concluidas/909-antiga/spec.md', spec('concluída', TELAS))
+
+    expect(estado().proximoNumero).toBe('910')
+    expect(estado().specs).toContainEqual({ spec: '909-antiga', status: 'concluída' })
+    expect(novaSpec('antiga', 'Antiga').erro).toContain('antiga')
+    expect(novaSpec('outra', 'Outra').texto).toContain('doc/specs/910-outra/spec.md')
+  })
+
+  it('o /retomar conta a concluída das duas pastas', () => {
+    // 904 está concluída na raiz, escrita à mão; 906 e 909, em concluidas/.
+    expect(repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto).toContain('3 concluída')
+  })
+})
+
+describe('nova-adr.mjs', () => {
+  const novaAdr = (): Saida => repo.node('.claude/skills/adr/scripts/nova-adr.mjs', ['Usa X'])
+
+  it('recusa no template e cria no produto', () => {
+    // Nome ainda marcador, mas não o real: o /configurar troca o real em todo arquivo de texto.
+    repo.gravar('.projeto.json', '{"nome":"[MARCADOR]"}\n')
+    expect(novaAdr().erro).toContain('doc/template/CHANGELOG.md')
+
+    repo.gravar('.projeto.json', '{"nome":"meu-app"}\n')
+    expect(novaAdr().texto).toMatch(/doc\/tecnico\/adr\/0001-usa-x\.md/)
   })
 })

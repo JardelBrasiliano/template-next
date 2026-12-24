@@ -1,6 +1,8 @@
 // Cria a próxima ADR a partir do modelo e, se ela substitui outra, marca a antiga.
 //   node .claude/skills/adr/scripts/nova-adr.mjs "<Título no presente>" [--substitui=NNNN]
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+import { ehTemplate } from '../../../../scripts/travas/regras.mjs'
 
 const PASTA = 'doc/tecnico/adr'
 const argumentos = process.argv.slice(2)
@@ -13,6 +15,8 @@ const sair = (mensagem) => {
   process.exit(1)
 }
 if (!titulo) sair('Uso: nova-adr.mjs "<Título>" [--substitui=NNNN]')
+if (existsSync('.projeto.json') && ehTemplate(readFileSync('.projeto.json', 'utf8')))
+  sair('No template não há ADR: registre a decisão em "Não lançado", no doc/template/CHANGELOG.md.')
 
 const arquivos = readdirSync(PASTA).filter((nome) => /^\d{4}-.*\.md$/.test(nome))
 const numero = String(

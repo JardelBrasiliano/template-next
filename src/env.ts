@@ -40,6 +40,72 @@ export function parseEnv<TSchema extends v.GenericSchema>(
 }
 
 /**
+ * Endereço público do site e se ele aparece em buscadores. As duas são opcionais: sem elas, o site
+ * abre em `localhost` e não é indexado.
+ *
+ * @remarks
+ * Ficam fora de `clientEnvSchema` porque o build do CI roda sem `.env`. O prefixo `NEXT_PUBLIC_` deixa
+ * o `proxy.ts` ler a indexação sem importar o `env.server.ts`.
+ */
+export const siteEnvSchema = v.object({
+  NEXT_PUBLIC_SITE_URL: v.optional(v.union([v.literal(''), v.pipe(v.string(), v.url())]), ''),
+  NEXT_PUBLIC_SITE_INDEXABLE: v.optional(v.picklist(['', 'true', 'false']), ''),
+})
+
+/** Endereço usado no desenvolvimento e nas prévias que não definem `NEXT_PUBLIC_SITE_URL`. */
+const LOCAL_SITE_URL = 'http://localhost:3000'
+
+function readSiteEnv(): v.InferOutput<typeof siteEnvSchema> {
+  return parseEnv(siteEnvSchema, {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SITE_INDEXABLE: process.env.NEXT_PUBLIC_SITE_INDEXABLE,
+  })
+}
+
+/**
+ * Diz se o site pode aparecer em buscadores.
+ *
+ * @remarks
+ * Só é `true` com `NEXT_PUBLIC_SITE_INDEXABLE=true`, que vai apenas no ambiente de produção. Prévia,
+ * desenvolvimento e CI ficam fora dos buscadores.
+ *
+ * @returns `true` quando a variável vale `true`.
+ * @throws Error quando a variável tem valor fora de `true`, `false` ou vazio.
+ */
+export function isSiteIndexable(): boolean {
+  return readSiteEnv().NEXT_PUBLIC_SITE_INDEXABLE === 'true'
+}
+
+/**
+ * Endereço público do site, base do canonical, do Open Graph, do sitemap e do robots.
+ *
+ * @remarks
+ * Sem indexação, a variável vazia vira `http://localhost:3000`. Com indexação, a falta do endereço ou
+ * um endereço sem `https` quebra o build, para o site não ir ao ar apontando para o lugar errado.
+ *
+ * @returns A URL do site.
+ * @throws Error quando o site é indexável e o endereço falta ou não usa `https`.
+ *
+ * @example
+ * new URL('/sitemap.xml', getSiteUrl()).href
+ */
+export function getSiteUrl(): URL {
+  const env = readSiteEnv()
+
+  if (env.NEXT_PUBLIC_SITE_INDEXABLE !== 'true') {
+    return new URL(env.NEXT_PUBLIC_SITE_URL || LOCAL_SITE_URL)
+  }
+  if (!env.NEXT_PUBLIC_SITE_URL.startsWith('https://')) {
+    throw new Error(
+      'NEXT_PUBLIC_SITE_INDEXABLE=true pede NEXT_PUBLIC_SITE_URL com https, como ' +
+        'https://exemplo.com.br. Preencha no ambiente de produção do host ' +
+        '(doc/tecnico/lancamento.md).',
+    )
+  }
+  return new URL(env.NEXT_PUBLIC_SITE_URL)
+}
+
+/**
  * Lê e confere as variáveis públicas.
  *
  * @remarks

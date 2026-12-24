@@ -23,7 +23,7 @@ as telas:
 - todo botão leva a algum lugar que existe?
 - faltam o vazio, o erro, o carregamento e o primeiro uso? Quase sempre faltam: pergunte só o que muda
   o comportamento.
-- o que está desenhado e não serve à métrica norte? Candidato a corte.
+- o que está desenhado e não serve à ação principal? Candidato a corte.
 
 Texto de exemplo em print não é regra de negócio. Confirme todo número.
 

@@ -25,6 +25,14 @@ function configurar(...args: string[]): string {
   })
 }
 
+// O número da ADR dos módulos depende de quantas o template já tem.
+function adrDosModulos(): string {
+  const nome = readdirSync(join(copia, 'doc/tecnico/adr')).find((arquivo) =>
+    arquivo.endsWith('-modulos-do-projeto.md'),
+  )
+  return `doc/tecnico/adr/${nome ?? 'ausente'}`
+}
+
 function textos(pasta: string): string[] {
   return (
     readdirSync(join(copia, pasta), { withFileTypes: true, recursive: true })
@@ -60,7 +68,8 @@ describe.runIf(ehTemplate)('configurar', () => {
     configurar('--nome=meu-app', '--supabase=false', '--responsivo=false', '--sem-instalar')
 
     expect(existsSync(join(copia, 'supabase'))).toBe(false)
-    expect(existsSync(join(copia, 'src/proxy.ts'))).toBe(false)
+    expect(existsSync(join(copia, 'src/@supabase'))).toBe(false)
+    expect(ler('src/proxy.ts')).not.toMatch(/supabase|modulo:/i)
     expect(existsSync(join(copia, '.claude/skills/nova-migration'))).toBe(false)
     expect(ler('package.json')).not.toMatch(/supabase|db:/)
     expect(ler('.env.example')).not.toContain('SUPABASE')
@@ -70,9 +79,11 @@ describe.runIf(ehTemplate)('configurar', () => {
         textos(pasta).filter((texto) => /(modulo|linha):(supabase|responsivo)/.test(texto)),
       ).toEqual([])
     }
-    expect(ler('doc/tecnico/adr/0002-modulos-do-projeto.md')).toContain(
-      'Módulos ligados: `adr-rigido`.',
-    )
+    expect(ler(adrDosModulos())).toContain('Módulos ligados: `adr-rigido`.')
+    expect(JSON.parse(ler('doc/template/manifesto.json')).regras).toContainEqual([
+      'semente',
+      'src/**',
+    ])
     expect(JSON.parse(ler('package.json'))).toMatchObject({ name: 'meu-app' })
     expect(JSON.parse(ler('.projeto.json'))).toEqual({
       nome: 'meu-app',
@@ -80,14 +91,17 @@ describe.runIf(ehTemplate)('configurar', () => {
       responsivo: false,
       adrRigido: true,
       e2e: false,
+      template: projeto.template,
     })
+    // O nome do template some dos textos, mas não da origem: a atualização precisa dela.
+    expect(ler('.projeto.json')).toContain('"origem": "JardelBrasiliano/template-next"')
   })
 
   it('mantém o módulo ligado intacto e troca o nome', () => {
     configurar('--nome=meu-app', '--sem-instalar')
 
     expect(ler('supabase/config.jsonc')).toContain('"project_id": "meu-app"')
-    expect(ler('src/app/layout.tsx')).toContain("'meu-app'")
+    expect(ler('src/constants/site.ts')).toContain("'meu-app'")
     expect(ler('src/env.ts')).toContain('modulo:supabase')
   })
 

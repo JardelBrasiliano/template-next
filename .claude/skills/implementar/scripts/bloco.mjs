@@ -4,7 +4,7 @@
 //   node .claude/skills/implementar/scripts/bloco.mjs NNN --feita 2    marca as tarefas como feitas
 import { readFileSync, writeFileSync } from 'node:fs'
 
-import { lerPlano, problemasDoPlano } from './plano.mjs'
+import { gruposDe, lerPlano, problemasDoPlano } from './plano.mjs'
 import { acharSpec, corpoDaSpec, regrasCitadas } from './specs.mjs'
 
 const [numero, ...resto] = process.argv.slice(2)
@@ -32,6 +32,7 @@ if (escolhidas.length === 0) {
       plano: spec.plano,
       tarefas: plano.tarefas.length,
       pendentes: pendentes.map(({ n, titulo }) => `${n}. ${titulo}`),
+      grupos: gruposDe(pendentes),
       caracteres: textoPlano.length,
       problemas: problemasDoPlano(textoPlano, textoSpec),
     }),

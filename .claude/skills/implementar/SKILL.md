@@ -33,7 +33,7 @@ peça para o dono digitar `/implementar <alvo>` ou rodar `/model sonnet`.
 Leia `references/ciclo-por-spec.md` e siga:
 
 1. sem plano → `planejador` → confira com `bloco.mjs NNN`;
-2. cada tarefa pendente → `implementador` → **um commit**;
+2. cada item de `grupos` → `implementador` → **um commit**;
 3. `pnpm lint`, `pnpm typecheck`, `pnpm test` (e `pnpm build` na última spec);
 4. tem tela? `references/conferencia-visual.md`;
 5. `revisor`, **uma vez**.
@@ -42,11 +42,13 @@ Leia `references/ciclo-por-spec.md` e siga:
 
 1. `marcar-status.mjs NNN concluída`, uma linha em "Últimas entregas" do `PROGRESS.md`
    (`- AAAA-MM-DD: spec NNN, o que a pessoa já consegue fazer`), próximo passo em dia,
-   `node scripts/rotacionar-progresso.mjs` e commit.
+   `node scripts/rotacionar-progresso.mjs` e commit, com a linha `Revisado:` do `revisor` no corpo.
 2. **Pare aqui**, mesmo no modo `mvp`: depois do `concluída`, a trava recusa agente novo nesta sessão.
    Até 12 linhas: o que a pessoa já faz, commits, veredito, o que não foi testado, o que testar à mão.
 3. Diga como seguir. Ajuste no que ficou pronto: `/clear` e `/ajustes NNN <o que mudar>`. Falta spec no
-   MVP: `/clear` e depois digitar `/implementar mvp`. Acabou:
+   MVP: `/clear` e depois digitar `/implementar mvp`. Era a última do MVP? Lembre de `pnpm mvp:limpar`,
+   que lista os arquivos do MVP e o código sem uso, e só apaga com `--aplicar`. Acabou: `/clear`,
+   `/auditar`, e o dono roda:
 
    ```
    git push -u origin <branch>
@@ -57,6 +59,6 @@ Login, e-mail, pagamento ou sessão no fluxo? Sugira `/roteiro-manual` em uma li
 
 ## Regras
 
-- Um commit por tarefa, no formato da skill `commit`, com lint e tipos verdes. Nunca faça push.
+- Um commit por grupo de tarefas, no formato da skill `commit`, com lint e tipos verdes. Nunca faça push.
 - Não abra código nem o plano inteiro: isso é dos agentes. Saída de comando sempre cortada (`| tail -20`).
 - Vai parar no meio? Leia `references/quando-parar.md`. Não resolva sozinho o que a spec não diz.

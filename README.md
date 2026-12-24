@@ -28,7 +28,9 @@ Com o banco: `pnpm db:start`, copie `.env.example` para `.env.development.local`
 | Planejar uma spec | `/plano NNN` | Opus |
 | Construir | `/implementar NNN` | Sonnet |
 | Ajustar o que ficou pronto | `/ajustes NNN <o que mudar>` | Sonnet |
-| Revisar antes do PR | `/auditar` | Opus |
+| Tirar os arquivos do MVP entregue e achar código sem uso | `pnpm mvp:limpar` | nenhum |
+| Revisar antes do PR para a `dev` | `/auditar` | Sonnet, e Opus no agente |
+| Conferir a segurança antes do PR para a `main` | `/auditar producao` | Sonnet, e Opus no agente |
 | Saber onde parei e como continuar | `/retomar` | Sonnet |
 | Registrar uma decisão técnica | `/adr` | Opus |
 
@@ -45,10 +47,12 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 
 | Lugar | O que tem |
 | --- | --- |
-| `doc/produto/` | o que o produto é: objetivo, metas, KPIs, MVP, roadmap (nasce no `/briefing`) |
+| `doc/produto/` | o que o produto é: objetivo, regras, MVP, roadmap (nasce no `/briefing`) |
 | `doc/produto/design/` | as telas do design, que o código segue |
 | `doc/specs/` | uma pasta por funcionalidade: `spec.md` (o quê) e `plano.md` (como) |
+| `doc/specs/concluidas/` | as specs entregues, que saem da fila sozinhas ao concluir |
 | `doc/tecnico/` | como o código é construído, e as ADRs |
+| `doc/template/` | versões do template, o porquê das decisões dele e como atualizar o projeto |
 | `PROGRESS.md` | onde o projeto está agora |
 
 ## Comandos
@@ -59,6 +63,7 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | os três que precisam passar |
 | `pnpm db:start`, `pnpm db:types`, `pnpm test:db` | banco local, tipos e testes do banco <!-- linha:supabase --> |
 | `pnpm test:e2e` | teste no navegador, com o módulo `e2e` ligado |
+| `pnpm template:atualizar` | traz a versão nova do template (`doc/template/README.md`) |
 
 ## Módulos
 
@@ -89,6 +94,7 @@ Cada uma bloqueia e diz o caminho certo: no Claude Code, no commit e no PR.
 
 ## Deploy
 
-Veja `doc/tecnico/deploy.md`.
+Veja `doc/tecnico/deploy.md`. Antes do primeiro deploy de produção, siga o checklist de
+`doc/tecnico/lancamento.md`: marcadores, HTTPS, WAF, Search Console e páginas legais.
 
 Este projeto não recebe atualizações do template: depois de criado, segue sozinho.

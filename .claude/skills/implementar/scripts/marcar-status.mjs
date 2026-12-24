@@ -1,9 +1,12 @@
 // Muda o status no cabeçalho de uma ou mais specs. É o único caminho para isso.
 //   node .claude/skills/implementar/scripts/marcar-status.mjs 001 [002 ...] aprovada|concluída
 //   node .claude/skills/implementar/scripts/marcar-status.mjs 001 rascunho --motivo="o que faltou"
-import { readFileSync, writeFileSync } from 'node:fs'
+// A concluída vai para doc/specs/concluidas/, e a reaberta volta para doc/specs/.
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { basename, dirname } from 'node:path'
 
-import { acharSpec, faltaNasTelas } from './specs.mjs'
+import { acharSpec, CONCLUIDAS, faltaNasTelas } from './specs.mjs'
 
 const PERMITIDO = {
   aprovada: ['rascunho'],
@@ -35,7 +38,20 @@ for (const { numero, spec, status } of specs) {
   if (falta) sair(`A spec ${numero} ${falta}.`)
 }
 
-for (const { numero, spec } of specs) {
+// A concluída vai para concluidas/; as outras ficam em doc/specs/. git mv guarda o histórico.
+function mover(pasta, status) {
+  const destino = `${status === 'concluída' ? CONCLUIDAS : 'doc/specs'}/${basename(pasta)}`
+  if (destino === pasta) return pasta
+  mkdirSync(dirname(destino), { recursive: true })
+  try {
+    execFileSync('git', ['mv', pasta, destino], { stdio: 'ignore' })
+  } catch {
+    renameSync(pasta, destino)
+  }
+  return destino
+}
+
+for (const { numero, pasta, spec } of specs) {
   let texto = readFileSync(spec, 'utf8').replace(/^status:.*$/m, `status: ${novo}`)
   if (motivo) {
     const linha = `- ${new Date().toISOString().slice(0, 10)}: reaberta. ${motivo}`
@@ -44,5 +60,6 @@ for (const { numero, spec } of specs) {
       : `${texto.trimEnd()}\n\n## Histórico\n\n${linha}\n`
   }
   writeFileSync(spec, texto)
-  console.log(`${numero}: ${novo}`)
+  const destino = mover(pasta, novo)
+  console.log(`${numero}: ${novo}${destino === pasta ? '' : ` (${destino})`}`)
 }

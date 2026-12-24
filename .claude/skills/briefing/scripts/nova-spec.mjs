@@ -1,6 +1,9 @@
-// Cria doc/specs/NNN-nome/{spec,plano}.md a partir de doc/specs/_modelo/.
+// Cria doc/specs/NNN-nome/{spec,plano}.md a partir de doc/specs/_modelo/. O número e o nome contam
+// também as specs de doc/specs/concluidas/.
 //   node .claude/skills/briefing/scripts/nova-spec.mjs <nome-curto> "<Título>"
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+import { listarSpecs } from '../../implementar/scripts/specs.mjs'
 
 const [nome, titulo] = process.argv.slice(2)
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(nome ?? '') || !titulo) {
@@ -8,7 +11,7 @@ if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(nome ?? '') || !titulo) {
   process.exit(1)
 }
 
-const pastas = readdirSync('doc/specs').filter((pasta) => /^\d{3}-/.test(pasta))
+const pastas = listarSpecs().map(({ nome: pasta }) => pasta)
 if (pastas.some((pasta) => pasta.slice(4) === nome)) {
   console.error(`Já existe uma spec com o nome ${nome}.`)
   process.exit(1)

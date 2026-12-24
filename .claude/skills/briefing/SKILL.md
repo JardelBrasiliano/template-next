@@ -1,6 +1,6 @@
 ---
 name: briefing
-description: Discute o produto ou uma funcionalidade com rigor antes de existir código, e registra objetivo, KPIs, MVP e decisões. Use para ideia nova, item do roadmap ou mudança de escopo. Não use para algo pequeno e já decidido (é /spec).
+description: Discute o produto ou uma funcionalidade com rigor antes de existir código, e registra objetivo, MVP e decisões. Use para ideia nova, item do roadmap ou mudança de escopo. Não use para algo pequeno e já decidido (é /spec).
 argument-hint: "[ideia ou item do roadmap]"
 disable-model-invocation: true
 model: opus
@@ -34,8 +34,10 @@ insistir depois de ouvir o risco, a decisão é dele: registre o risco e siga.
 5. Percorra `references/sinais-de-alerta.md` e trate o que aparecer. No modo inicial, corte o escopo com
    `references/corte-do-mvp.md`.
 6. Monte o rascunho no scratchpad, com os arquivos de `templates/`, e chame o agente
-   `critico-de-produto` com o caminho dele. Corrija o que ele apontar. As perguntas "para o dono" vão
-   todas numa rodada só. `REPENSAR` volta ao passo 4, no elo que ele indicou.
+   `critico-de-produto` com o caminho dele e a `fase` do passo 2. Erro, corrija. Alternativa que muda
+   escopo, público ou cobrança é do dono: mostre o "Contra" e leve tudo numa rodada só de
+   `AskUserQuestion`, com o problema escrito em cada pergunta. `REPENSAR` volta ao passo 4, no elo que ele
+   indicou, uma vez só. O dono manteve? Vai para "Hipóteses e riscos".
 7. Mostre o resumo em até 15 linhas e **peça aprovação**. Sem o sim, nada é gravado em `doc/`.
 8. Com o sim, grave como o arquivo do modo manda. Specs nascem por
    `node .claude/skills/briefing/scripts/nova-spec.mjs <nome> "<Título>"`. Preencha só a `spec.md`,
@@ -49,6 +51,6 @@ insistir depois de ouvir o risco, a decisão é dele: registre o risco e siga.
 
 ## Regras
 
-- Meta sem prazo, KPI sem forma de medir e métrica de vaidade não entram: proponha a troca.
+- O dono pode lançar primeiro e analisar depois: não cobre KPI, meta, prazo nem prova de demanda.
 - O que o dono não sabe vira `[A DEFINIR: ...]` no documento e um item em "Hipóteses e riscos".
 - Commit: `docs(produto): registra briefing inicial` ou `docs(produto): decide <funcionalidade>`.

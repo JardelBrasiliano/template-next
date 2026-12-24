@@ -18,4 +18,5 @@ O plano registra as decisões que o executor não tomaria sozinho. Spec: `$ARGUM
 5. Mostre ao dono as tarefas, uma linha cada, e os riscos. **Peça aprovação.** No MVP, a do briefing vale.
 6. Com o sim: commit `docs(specs): adiciona plano NNN`, e sugira `/clear` e `/implementar NNN`.
 
-O formato está em `doc/specs/_modelo/plano.md`, e o tamanho das tarefas, em `references/granularidade.md`.
+O formato está em `doc/specs/_modelo/plano.md`, o tamanho das tarefas, em `references/granularidade.md`,
+e o que mais escapa das revisões, em `references/falhas-comuns.md`. O pacote do passo 3 já traz os três.

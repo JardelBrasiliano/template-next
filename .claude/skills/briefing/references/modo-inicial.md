@@ -4,11 +4,12 @@ Até 3 rodadas. Encerre antes se a rodada já estiver respondida pela descriçã
 
 ## Rodada 1: produto
 
-Fecha: o problema e quem o tem, como resolvem hoje, a proposta de valor, o objetivo de 3 a 6 meses,
-até 3 metas com prazo, os KPIs e a métrica norte.
+Fecha: o objetivo do projeto, que vem primeiro porque muda as outras perguntas; o problema e quem o tem,
+como resolvem hoje, a proposta de valor e a ação principal.
 
 Só avance quando você conseguir completar sem inventar: "**[público]** hoje resolve **[problema]** com
-**[alternativa]**; com o produto, passa a **[resultado]**, e vamos saber disso por **[métrica]**."
+**[alternativa]**; com o produto, passa a **[resultado]**, e isso acontece quando ela **[ação principal]**."
+Em aprendizado, o público pode ser quem avalia, e o problema, o que o dono quer praticar.
 
 ## Rodada 2: escopo
 
