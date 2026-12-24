@@ -9,6 +9,11 @@ export interface ContentSecurityPolicyOptions {
    * @defaultValue `[]`
    */
   connectSources?: readonly string[]
+  /**
+   * Origens de imagem carregada direto pelo navegador, além do próprio site e de `next/image`.
+   * @defaultValue `[]`
+   */
+  imageSources?: readonly string[]
 }
 
 /**
@@ -30,6 +35,7 @@ export function buildContentSecurityPolicy({
   nonce,
   isDev,
   connectSources = [],
+  imageSources = [],
 }: ContentSecurityPolicyOptions): string {
   const directives: Record<string, readonly string[]> = {
     'default-src': ["'self'"],
@@ -40,7 +46,7 @@ export function buildContentSecurityPolicy({
       ...(isDev ? ["'unsafe-eval'"] : []),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'blob:', 'data:'],
+    'img-src': ["'self'", 'blob:', 'data:', ...imageSources],
     'font-src': ["'self'"],
     'connect-src': ["'self'", ...connectSources],
     'object-src': ["'none'"],

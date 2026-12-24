@@ -34,15 +34,15 @@ export function buildRootMetadata(): Metadata {
  * Fora da produção, bloqueia tudo. Na produção, libera o site e bloqueia `/api/` e a área logada. O
  * `$` fecha o prefixo, para `/painel` não bloquear `/painel-publico`.
  *
+ * @param appPrefixes - Começos das rotas da área logada. Padrão: `APP_ROUTE_PREFIXES`.
  * @returns As regras e o endereço do sitemap.
  */
-export function buildRobots(): MetadataRoute.Robots {
+export function buildRobots(
+  appPrefixes: readonly string[] = APP_ROUTE_PREFIXES,
+): MetadataRoute.Robots {
   if (!isSiteIndexable()) return { rules: { userAgent: '*', disallow: '/' } }
 
-  const disallow = [
-    '/api/',
-    ...APP_ROUTE_PREFIXES.flatMap((prefix) => [`${prefix}$`, `${prefix}/`]),
-  ]
+  const disallow = ['/api/', ...appPrefixes.flatMap((prefix) => [`${prefix}$`, `${prefix}/`])]
   return {
     rules: { userAgent: '*', allow: '/', disallow },
     sitemap: new URL('/sitemap.xml', getSiteUrl()).href,

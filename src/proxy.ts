@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
 // modulo:supabase
-import { databaseConnectSources, updateSession } from '@/@supabase/session'
+import { databaseConnectSources, databaseImageSources, updateSession } from '@/@supabase/session'
 // /modulo:supabase
 import { isSiteIndexable } from '@/env'
 import { buildContentSecurityPolicy } from '@/utils/security-headers'
@@ -35,6 +35,13 @@ const CONNECT_SOURCES: readonly string[] = [
   // /modulo:supabase
 ]
 
+/** Origens extras de imagem carregada direto pelo navegador. */
+const IMAGE_SOURCES: readonly string[] = [
+  // modulo:supabase
+  ...databaseImageSources(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  // /modulo:supabase
+]
+
 /**
  * Gera o nonce e a Content-Security-Policy da requisição e roda os passos do projeto.
  *
@@ -52,6 +59,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     nonce,
     isDev: process.env.NODE_ENV === 'development',
     connectSources: CONNECT_SOURCES,
+    imageSources: IMAGE_SOURCES,
   })
 
   // Lê os headers na hora: um passo pode ter mudado os cookies da requisição.

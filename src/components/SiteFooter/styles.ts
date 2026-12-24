@@ -22,5 +22,6 @@ export const Links = styled('ul', {
     gap: '4',
     listStyle: 'none',
     textStyle: 'support',
+    '& a': { color: 'brand.text', textDecoration: 'underline' },
   },
 })

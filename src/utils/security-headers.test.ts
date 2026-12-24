@@ -41,6 +41,18 @@ describe('buildContentSecurityPolicy', () => {
   })
 })
 
+describe('buildContentSecurityPolicy com imagens de fora', () => {
+  it('acrescenta as origens de imagem', () => {
+    const policy = buildContentSecurityPolicy({
+      nonce: 'abc',
+      isDev: false,
+      imageSources: ['https://api.example.com'],
+    })
+
+    expect(directive(policy, 'img-src')).toBe("img-src 'self' blob: data: https://api.example.com")
+  })
+})
+
 describe('STATIC_SECURITY_HEADERS', () => {
   it('manda HSTS sem preload, que levaria meses para desfazer', () => {
     const hsts = STATIC_SECURITY_HEADERS.find(({ key }) => key === 'Strict-Transport-Security')

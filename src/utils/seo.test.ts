@@ -41,6 +41,16 @@ describe('seo', () => {
       })
     })
 
+    it('o robots tira a área logada sem bloquear rota de nome parecido', () => {
+      production()
+
+      expect(buildRobots(['/painel']).rules).toEqual({
+        userAgent: '*',
+        allow: '/',
+        disallow: ['/api/', '/painel$', '/painel/'],
+      })
+    })
+
     it('o sitemap traz as rotas públicas com o endereço completo', () => {
       production()
 

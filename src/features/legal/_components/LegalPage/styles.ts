@@ -10,6 +10,8 @@ export const Main = styled('main', {
     maxWidth: 'content',
     marginInline: 'auto',
     padding: '4',
+    // Marcador longo, como o da base legal, não estoura a tela do celular.
+    overflowWrap: 'anywhere',
     // modulo:responsivo
     md: { padding: '8' },
     // /modulo:responsivo
@@ -17,6 +19,8 @@ export const Main = styled('main', {
     '& p, & li': { textStyle: 'body' },
     '& ul': { display: 'flex', flexDirection: 'column', gap: '2', paddingLeft: '6' },
     '& ul li': { listStyleType: 'disc' },
+    // O reset herda cor e sublinhado: sem isto, o link some no meio do texto.
+    '& a': { color: 'brand.text', textDecoration: 'underline' },
   },
 })
 

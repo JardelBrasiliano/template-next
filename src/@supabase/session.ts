@@ -44,6 +44,16 @@ export function databaseConnectSources(url: string | undefined): string[] {
 }
 
 /**
+ * Origem do banco para o `img-src` da CSP: imagem pública do Storage carregada direto pelo navegador.
+ *
+ * @param url - URL do projeto, de `NEXT_PUBLIC_SUPABASE_URL`. Vazia ou inválida não gera origem.
+ * @returns A origem `https` (ou `http` no banco local), ou lista vazia.
+ */
+export function databaseImageSources(url: string | undefined): string[] {
+  return databaseConnectSources(url).slice(0, 1)
+}
+
+/**
  * Renova o cookie de sessão e leva para `/entrar` quem chega sem sessão a uma rota protegida.
  *
  * @remarks
@@ -66,6 +76,7 @@ export async function updateSession(
 
   const env = getClientEnv()
   let current = response
+  let sessionHeaders: Record<string, string> = {}
 
   const supabase = createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -81,6 +92,7 @@ export async function updateSession(
           cookiesToSet.forEach(({ name, value, options }) =>
             current.cookies.set(name, value, options),
           )
+          sessionHeaders = headers
           Object.entries(headers).forEach(([name, value]) => current.headers.set(name, value))
         },
       },
@@ -92,7 +104,8 @@ export async function updateSession(
   if (data?.claims || !requiresSession(request.nextUrl.pathname)) return current
 
   const redirect = NextResponse.redirect(new URL(SIGN_IN_PATH, request.url))
-  // Sem isto, o navegador ficaria com o cookie vencido.
+  // Sem isto, o navegador ficaria com o cookie vencido, e um CDN poderia guardar o redirecionamento.
   current.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie))
+  Object.entries(sessionHeaders).forEach(([name, value]) => redirect.headers.set(name, value))
   return redirect
 }

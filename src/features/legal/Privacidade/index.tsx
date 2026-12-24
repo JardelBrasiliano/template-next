@@ -35,30 +35,31 @@ export function Privacidade(): ReactNode {
           [EXECUCAO_DE_CONTRATO_CONSENTIMENTO_OU_OUTRA].
         </li>
         <li>
-          Endereço IP, navegador e páginas acessadas: manter o site seguro e investigar falhas. Base
-          legal: legítimo interesse.
+          [DADOS DE ACESSO QUE O SITE GUARDA, COMO IP E NAVEGADOR, OU APAGUE ESTE ITEM]:
+          [FINALIDADE]. Base legal: [BASE_LEGAL].
         </li>
       </ul>
 
       <h2>Por quanto tempo guardamos</h2>
       <p>
         Guardamos os dados da conta enquanto ela existir e por [PRAZO] depois do encerramento, para
-        cumprir obrigações legais. Os registros de acesso ficam por 6 meses, como pede o Marco Civil
-        da Internet (Lei 12.965/2014).
+        cumprir obrigações legais. Os registros de acesso ficam por [PRAZO_DOS_REGISTROS_DE_ACESSO].
+        [CONFIRA SE O MARCO CIVIL DA INTERNET, LEI 12.965/2014, ART. 15, SE APLICA: ELE PEDE 6
+        MESES.]
       </p>
 
       <h2>Com quem dividimos</h2>
       <p>
         Usamos fornecedores que guardam e processam os dados em nosso nome: [FORNECEDORES, COMO
-        HOSPEDAGEM E BANCO DE DADOS]. Alguns ficam fora do Brasil, com as garantias que a LGPD exige
-        para a transferência internacional. Não vendemos dados pessoais.
+        HOSPEDAGEM E BANCO DE DADOS]. [QUAIS FICAM FORA DO BRASIL E QUE GARANTIA COBRE A
+        TRANSFERÊNCIA, LGPD, ART. 33.] [CONFIRME OU APAGUE: NÃO VENDEMOS DADOS PESSOAIS.]
       </p>
 
       <h2>Cookies</h2>
       <p>
-        Usamos cookies essenciais para manter você conectado e proteger o site. Eles não podem ser
-        desligados sem que o site pare de funcionar. [SE HOUVER ANALYTICS OU PUBLICIDADE, LISTE AQUI
-        OS COOKIES, A FINALIDADE E COMO RECUSAR.]
+        [COOKIES ESSENCIAIS QUE O SITE USA, COMO O DE LOGIN, E PARA QUÊ.] Cookies essenciais não
+        podem ser desligados sem que o site pare de funcionar. [SE HOUVER ANALYTICS OU PUBLICIDADE,
+        LISTE AQUI OS COOKIES, A FINALIDADE E COMO RECUSAR.]
       </p>
 
       <h2>Seus direitos</h2>
@@ -77,15 +78,15 @@ export function Privacidade(): ReactNode {
         <li>a revogação do consentimento.</li>
       </ul>
       <p>
-        Para pedir, escreva para [EMAIL_DO_ENCARREGADO]. Respondemos em até 15 dias. Se não ficar
-        satisfeito, você pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD).
+        Para pedir, escreva para [EMAIL_DO_ENCARREGADO]. Respondemos em até [PRAZO, NO MÁXIMO 15
+        DIAS PELA LGPD, ART. 19]. Se não ficar satisfeito, você pode reclamar na Autoridade Nacional
+        de Proteção de Dados (ANPD).
       </p>
 
       <h2>Segurança</h2>
       <p>
-        O site só funciona por conexão criptografada (HTTPS), e o acesso aos dados é limitado a quem
-        precisa deles para o serviço. Se houver um incidente que traga risco a você, avisamos você e
-        a ANPD.
+        O site só funciona por conexão criptografada (HTTPS). [COMO O ACESSO AOS DADOS É LIMITADO NA
+        EQUIPE.] Se houver um incidente que traga risco a você, avisamos você e a ANPD.
       </p>
 
       <h2>Mudanças nesta política</h2>

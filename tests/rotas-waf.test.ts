@@ -88,6 +88,7 @@ describe('regra de WAF por caminho', () => {
   it('nenhum arquivo de public/ cai na regra', () => {
     const files = listFiles(join(RAIZ, 'public')).map((file) => `/${file}`)
 
+    expect(files).toContain('/.well-known/security.txt')
     expect(files.filter((file) => isBlockedByWaf(file))).toEqual([])
   })
 
