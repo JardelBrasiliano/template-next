@@ -52,6 +52,8 @@
     ["template", "src/utils/security-headers.test.ts"],
     ["template", "src/utils/seo.ts"],
     ["template", "src/utils/seo.test.ts"],
+    ["semente", "src/@analytics/events.ts"],
+    ["template", "src/@analytics/**"],
     ["template", "src/@supabase/**"],
     ["template", "src/providers/QueryProvider/**"],
     ["template", "supabase/tests/database/rls_em_todas.test.sql"],

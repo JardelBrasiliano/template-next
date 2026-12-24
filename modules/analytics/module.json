@@ -1,0 +1,22 @@
+{
+  "files": ["src/@analytics", "doc/tecnico/analytics.md"],
+  "dependencies": [],
+  "devDependencies": {},
+  "scripts": {},
+  "ciJobs": [],
+  "envVars": ["NEXT_PUBLIC_GA_MEASUREMENT_ID"],
+  "gitignore": [],
+  "hooks": [],
+  "permissions": [],
+  "skills": [],
+  "chave": "analytics",
+  "descricao": "Funil no Google Analytics 4, com consentimento de cookies",
+  "religavel": true,
+  "trechos": {
+    ".env.example": [
+      "# ID da métrica do GA4 (G-XXXXXXX). Só no ambiente de produção: vazio, nada é medido e o banner de",
+      "# cookies não aparece (doc/tecnico/analytics.md).",
+      "NEXT_PUBLIC_GA_MEASUREMENT_ID="
+    ]
+  }
+}

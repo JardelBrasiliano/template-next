@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { CookiePreferences } from '@/@analytics'
+
 import * as S from './styles'
 
 /**
@@ -20,6 +22,7 @@ export function SiteFooter(): ReactNode {
           <Link href="/termos">Termos de uso</Link>
         </li>
       </S.Links>
+      <CookiePreferences />
     </S.Footer>
   )
 }

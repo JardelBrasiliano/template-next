@@ -104,6 +104,7 @@ describe.runIf(ehTemplate)('configurar', () => {
       responsivo: false,
       adrRigido: true,
       e2e: false,
+      analytics: false,
       template: projeto.template,
     })
     // O nome do template some dos textos, mas não da origem: a atualização precisa dela.
@@ -167,13 +168,30 @@ describe.runIf(ehTemplate)('configurar', () => {
     expect(ler('.env.example')).toContain('# modulo:exemplo-novo\n# Id do exemplo.\nNEXT_PUBLIC')
     expect(ler('package.json')).toContain('"exemplo": "node exemplo.mjs"')
     expect(JSON.parse(ler('.projeto.json'))).toMatchObject({ exemploNovo: true })
-    expect(ler(adrDosModulos())).toContain('ligados depois: `e2e`, `exemplo-novo`.')
+    expect(ler(adrDosModulos())).toContain('ligados depois: `analytics`, `e2e`, `exemplo-novo`.')
 
     configurar('--exemplo-novo=false', '--sem-instalar')
     expect(ler('src/@exemplo/index.ts')).toContain('false')
     expect(existsSync(join(copia, 'src/@exemplo/extra.ts'))).toBe(false)
     expect(ler('.env.example')).toBe(variaveis)
     expect(ler('package.json')).not.toContain('exemplo')
+  })
+
+  it('liga o analytics por cima do encaixe, e desligar o devolve igual', () => {
+    const encaixes = ['src/@analytics/index.ts', 'src/@analytics/csp.ts']
+    const vazios = encaixes.map(ler)
+    // O encaixe do app e o guardado no módulo são o mesmo arquivo: um não muda sem o outro.
+    expect(encaixes.map((rel) => ler(`modules/analytics/encaixes/${rel}`))).toEqual(vazios)
+
+    configurar('--analytics=true', '--sem-instalar')
+    expect(ler('src/@analytics/index.ts')).toContain('trackEvent')
+    expect(existsSync(join(copia, 'doc/tecnico/analytics.md'))).toBe(true)
+    expect(ler('.env.example')).toContain('NEXT_PUBLIC_GA_MEASUREMENT_ID=')
+
+    configurar('--analytics=false', '--sem-instalar')
+    expect(encaixes.map(ler)).toEqual(vazios)
+    expect(readdirSync(join(copia, 'src/@analytics')).sort()).toEqual(['csp.ts', 'index.ts'])
+    expect(ler('.env.example')).not.toContain('NEXT_PUBLIC_GA')
   })
 
   it('recusa religar módulo removido, opção desconhecida e nome inválido', () => {

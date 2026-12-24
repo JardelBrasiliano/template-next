@@ -67,7 +67,7 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 
 ## Módulos
 
-Desligue com `/configurar`, uma vez, no começo. Só o `e2e` pode ser ligado depois.
+Desligue com `/configurar`, uma vez, no começo. O `e2e` e o `analytics` podem ser ligados depois.
 
 | Módulo | Começa | O que traz |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ Desligue com `/configurar`, uma vez, no começo. Só o `e2e` pode ser ligado dep
 | `responsivo` | ligado | mobile-first com breakpoints <!-- linha:responsivo --> |
 | `adr-rigido` | ligado | `doc/tecnico/` só muda com ADR |
 | `e2e` | desligado | teste de fumaça no navegador, com Playwright |
+| `analytics` | desligado | funil no Google Analytics 4, com banner de cookies |
 
 ## Travas
 
