@@ -1,6 +1,7 @@
-// Dependência nova só entra com uma ADR no mesmo commit ou PR.
+// Dependência nova só entra com o registro da decisão no mesmo commit ou PR: ADR no produto,
+// CHANGELOG no template.
 import { executar } from './nucleo.mjs'
-import { dependenciasNovas, ehAdr } from './regras.mjs'
+import { dependenciasNovas, registroDaDecisao } from './regras.mjs'
 
 /** @type {import('./tipos').Conferir} */
 export function conferir({ alterados, antes, depois }, travas) {
@@ -17,13 +18,13 @@ export function conferir({ alterados, antes, depois }, travas) {
   const novas = dependenciasNovas(velho, depois(pacote)).filter(
     (nome) => !texto.includes(`"${nome}"`),
   )
-  const temAdr = alterados.some(({ status, caminho }) => status === 'A' && ehAdr(travas, caminho))
-  if (novas.length === 0 || temAdr) return []
+  const registro = registroDaDecisao(travas, alterados)
+  if (novas.length === 0 || registro.tem) return []
   return [
     {
-      oQue: `dependência nova sem ADR (${novas.join(', ')}).`,
+      oQue: `dependência nova sem ${registro.falta} (${novas.join(', ')}).`,
       porQue: 'cada pacote é tamanho, manutenção e risco.',
-      faca: '/dependencia <pacote>, que avalia e registra.',
+      faca: travas.template ? registro.faca : '/dependencia <pacote>, que avalia e registra.',
     },
   ]
 }

@@ -9,7 +9,7 @@
 
 - 2026-12-24: preparo para lançamento (branch `feat/preparo-para-lancamento`). CSP com nonce, headers,
   robots, sitemap, Open Graph, páginas legais, security.txt, Dependabot e `doc/tecnico/lancamento.md`
-  com WAF e rate limit. ADRs 0002 e 0003.
+  com WAF e rate limit. O porquê está em `doc/template/CHANGELOG.md`.
 
 ## Suposições
 

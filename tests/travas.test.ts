@@ -7,6 +7,10 @@ import type { Repo, Saida } from './apoio'
 import { criarRepo } from './apoio'
 
 const ADR = '# 0001. Usa X\n\n- Status: Aceita\n- Data: 2026-01-01\n\n## Decisão\n\nUsar X.\n'
+// O nome ainda é um marcador, então o repositório é o template. Não é o marcador real: o /configurar
+// o troca em todo arquivo de texto, este incluído.
+const PROJETO_TEMPLATE = '{"nome":"[MARCADOR]"}\n'
+const CHANGELOG = 'doc/template/CHANGELOG.md'
 const SPEC = (status: string, texto = 'a', historico = ''): string =>
   `---\nnumero: 001\nstatus: ${status}\n---\n\n# Spec ${texto}\n\n## Histórico\n\n- 2026-01-01: criada.\n${historico}`
 
@@ -58,6 +62,25 @@ describe('checks do pre-commit e do CI', () => {
     repo.gravar('doc/tecnico/adr/0002-y.md', ADR)
     expect(conferir('check-adr').codigo).toBe(0)
   })
+
+  it('check-adr no template: doc técnico muda com o CHANGELOG, e ADR nova é recusada', () => {
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('doc/tecnico/testes.md', 'outra regra\n')
+    expect(conferir('check-adr').erro).toContain(`sem entrada em ${CHANGELOG}`)
+
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar(CHANGELOG, '# Changelog\n\n## [Não lançado]\n\n- outra regra\n')
+    expect(conferir('check-adr').codigo).toBe(0)
+
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar('doc/tecnico/adr/0002-y.md', ADR)
+    expect(conferir('check-adr').erro).toContain('criar ADR no template')
+
+    // Depois do /configurar o nome é do produto, e a ADR volta a ser o registro.
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar('.projeto.json', '{"nome":"meu-app"}\n')
+    expect(conferir('check-adr').codigo).toBe(0)
+  })
   // /modulo:adr-rigido
 
   it('check-adr-imutavel: ADR aceita não muda nem some', () => {
@@ -68,6 +91,12 @@ describe('checks do pre-commit e do CI', () => {
     repo.git('reset', '-q', '--hard', 'main')
     rmSync(join(repo.pasta, adr))
     expect(conferir('check-adr-imutavel').codigo).toBe(1)
+
+    // No template não há ADR a proteger.
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    rmSync(join(repo.pasta, adr))
+    expect(conferir('check-adr-imutavel').codigo).toBe(0)
   })
 
   it('check-produto: mudança no produto exige linha nova em decisoes.md', () => {
@@ -106,6 +135,15 @@ describe('checks do pre-commit e do CI', () => {
 
     repo.git('reset', '-q', '--soft', 'main')
     repo.gravar('doc/tecnico/adr/0002-zod.md', ADR)
+    expect(conferir('check-dependencias').codigo).toBe(0)
+
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('package.json', '{"dependencies":{"react":"1","zod":"4"}}')
+    expect(conferir('check-dependencias').erro).toContain(CHANGELOG)
+
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar(CHANGELOG, '# Changelog\n\n## [Não lançado]\n\n- zod\n')
     expect(conferir('check-dependencias').codigo).toBe(0)
   })
 

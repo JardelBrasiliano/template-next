@@ -1,7 +1,8 @@
 # Lançamento
 
 Checklist do primeiro deploy de produção. Faça uma vez por projeto, na ordem, e marque cada item. O
-deploy do dia a dia está em `deploy.md`. O porquê das regras está na ADR 0002 (CSP) e na 0003 (WAF).
+deploy do dia a dia está em `deploy.md`. O porquê das regras de CSP e de WAF está em
+`doc/template/CHANGELOG.md`, nas decisões.
 
 ## 1. Antes do primeiro deploy
 

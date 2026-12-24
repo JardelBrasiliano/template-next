@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { symlinkSync } from 'node:fs'
+import { rmSync, symlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -78,6 +78,18 @@ describe('travas de arquivo', () => {
     bloqueia(editar(antiga, 'Usar X.', 'Usar Y.'), '/adr')
     bloqueia(editar(antiga, 'Status: Substituída por 0001', 'Status: Aceita'), '/adr')
     libera(editar('doc/tecnico/adr/0002-proposta.md', 'Usar X.', 'Usar Y.'))
+  })
+
+  it('no template, ADR nova é recusada e a que existe pode mudar ou sair', () => {
+    // Nome ainda marcador, mas não o real: o /configurar troca o real em todo arquivo de texto.
+    repo.gravar('.projeto.json', '{"nome":"[MARCADOR]"}\n')
+    try {
+      bloqueia(escrever('doc/tecnico/adr/0005-nova.md', ADR), 'doc/template/CHANGELOG.md')
+      libera(editar('doc/tecnico/adr/0001-usa-x.md', 'Usar X.', 'Usar Y.'))
+      libera(rodar('git rm -q doc/tecnico/adr/0001-usa-x.md'))
+    } finally {
+      rmSync(join(repo.pasta, '.projeto.json'))
+    }
   })
 
   it('produto.md só muda com a skill briefing ativa', () => {
