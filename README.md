@@ -75,7 +75,7 @@ Desligue com `/configurar`, uma vez, no começo. O `e2e` e o `analytics` podem s
 | `responsivo` | ligado | mobile-first com breakpoints <!-- linha:responsivo --> |
 | `adr-rigido` | ligado | `doc/tecnico/` só muda com ADR |
 | `e2e` | desligado | teste de fumaça no navegador, com Playwright |
-| `analytics` | desligado | funil no Google Analytics 4, com banner de cookies |
+| `analytics` | desligado | funil no Google Analytics 4, com banner de cookies e `pnpm funil` |
 
 ## Travas
 

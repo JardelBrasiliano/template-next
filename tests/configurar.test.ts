@@ -187,11 +187,14 @@ describe.runIf(ehTemplate)('configurar', () => {
     expect(ler('src/@analytics/index.ts')).toContain('trackEvent')
     expect(existsSync(join(copia, 'doc/tecnico/analytics.md'))).toBe(true)
     expect(ler('.env.example')).toContain('NEXT_PUBLIC_GA_MEASUREMENT_ID=')
+    expect(ler('package.json')).toContain('scripts/funil.mjs')
 
     configurar('--analytics=false', '--sem-instalar')
     expect(encaixes.map(ler)).toEqual(vazios)
     expect(readdirSync(join(copia, 'src/@analytics')).sort()).toEqual(['csp.ts', 'index.ts'])
-    expect(ler('.env.example')).not.toContain('NEXT_PUBLIC_GA')
+    expect(ler('.env.example')).not.toMatch(/NEXT_PUBLIC_GA|GA_PROPERTY_ID|GOOGLE_APP/)
+    expect(ler('package.json')).not.toContain('funil')
+    expect(existsSync(join(copia, 'scripts/funil.mjs'))).toBe(false)
   })
 
   it('recusa religar módulo removido, opção desconhecida e nome inválido', () => {

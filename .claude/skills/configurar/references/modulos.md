@@ -6,7 +6,7 @@
 | `responsivo` | abre em celular e computador | breakpoints, regra mobile-first e item de revisão | não <!-- linha:responsivo --> |
 | `adr-rigido` | mais de uma pessoa, ou produto de vida longa | o bloqueio de `doc/tecnico/` sem ADR; as ADRs continuam | não |
 | `e2e` | há fluxo que, quebrado, custa caro (login, pagamento) | teste de fumaça e workflow; o Playwright fica, para conferir o design | sim |
-| `analytics` | o app vai ao ar para o público, e o dono quer ver onde as pessoas param | eventos, banner de cookies e `analytics.md`; o encaixe vazio fica | sim |
+| `analytics` | o app vai ao ar para o público, e o dono quer ver onde as pessoas param | eventos, banner de cookies, `pnpm funil` e `analytics.md`; o encaixe vazio fica | sim |
 
 ## Dependências entre módulos
 

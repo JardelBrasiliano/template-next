@@ -13,7 +13,7 @@ código está em `src/@analytics/`.
 | Viu a oferta | `view_offer` | o preço apareceu na tela |
 | Pagou | `purchase` | página de retorno, com o pagamento confirmado pelo servidor |
 
-O app não tem login ou venda? Tire o passo daqui e de `events.ts`.
+O app não tem login ou venda? Tire o passo daqui e de `events.ts`. O `pnpm funil` lê esta tabela.
 
 ```ts
 import { trackEvent } from '@/@analytics'
@@ -48,7 +48,26 @@ const signUp = useMutation({ ..., onSuccess: () => trackEvent('sign_up') })
 6. Abra o site, aceite os cookies e veja a visita em Relatórios > Tempo real. O banner não apareceu? O ID
    está vazio ou fora do formato.
 
+## Ler o funil
+
+`pnpm funil` mostra os últimos 28 dias contra os 28 anteriores: a maior queda, o que piorou e os canais.
+Com o app no ar, o `/briefing` roda sozinho. Para ligar, uma vez:
+
+1. Em [console.cloud.google.com](https://console.cloud.google.com), crie um projeto e ative a **Google
+   Analytics Data API**. A leitura é gratuita, com cota diária.
+2. Em IAM e administrador > Contas de serviço, crie uma conta, sem papel nenhum, e baixe uma chave JSON.
+   Guarde fora do projeto, como `~/.chaves/<app>-funil.json`, e rode `chmod 600` nela.
+3. No GA4, em Administrador > Gerenciamento de acesso à propriedade, dê o papel de **Leitor** ao e-mail
+   da conta de serviço.
+4. Em `.env.development.local`, preencha `GA_PROPERTY_ID` (o número, em Detalhes da propriedade) e
+   `GOOGLE_APPLICATION_CREDENTIALS` (o caminho da chave). As duas ficam só no seu computador.
+
+A chave vazou? Apague em Contas de serviço > Chaves e crie outra. Ela só lê relatórios.
+
 ## O que os números não dizem
+
+- Cada passo conta pessoas no período, sem exigir a ordem. Quem criou conta há dois meses e voltou aparece
+  em "Usou o principal", e a taxa pode passar de 100%.
 
 - Quem recusa os cookies ou usa bloqueador não aparece. Compare um passo com o outro e um período com o
   anterior; não leia como total de pessoas.
