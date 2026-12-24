@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 
 import { QueryProvider } from '@/providers/QueryProvider'
@@ -24,7 +25,10 @@ type Props = {
   children: ReactNode
 }
 
-export default function RootLayout({ children }: Props): ReactNode {
+export default async function RootLayout({ children }: Props): Promise<ReactNode> {
+  // Renderiza na requisição: página estática sai sem o nonce, e a CSP bloquearia os scripts dela.
+  await connection()
+
   return (
     <html lang="pt-BR">
       <body>

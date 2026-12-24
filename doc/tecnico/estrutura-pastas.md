@@ -14,11 +14,11 @@ src/
 ├── components/<Nome>/        com lógica, de telas de domínios diferentes
 ├── services/<dominio>/       <dominio>.{types,api,mutations,keys,queries,errors,source}.ts, index.ts
 ├── @design-system/           tokens/, atoms/, molecules/, organisms/, templates/
-├── @supabase/                client.ts, server.ts, database.types.ts <!-- linha:supabase -->
+├── @supabase/                client.ts, server.ts, session.ts, database.types.ts <!-- linha:supabase -->
 ├── providers/<Nome>/
 ├── hooks/  utils/  constants/
 ├── env.ts  env.server.ts     variáveis públicas e do servidor
-├── proxy.ts                  renova a sessão e redireciona <!-- linha:supabase -->
+├── proxy.ts                  CSP com nonce e os passos do módulo, como a sessão
 └── styled-system/            gerado pelo Panda, fora do git
 ```
 

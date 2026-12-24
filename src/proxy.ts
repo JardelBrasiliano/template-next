@@ -1,80 +1,71 @@
-import { createServerClient } from '@supabase/ssr'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
-import { getClientEnv } from '@/env'
-
-/** Rota para onde vai quem chega a uma área logada sem sessão. */
-const SIGN_IN_PATH = '/entrar'
-
-/** Começo das rotas que exigem sessão. Vazio no template: acrescente ao criar a área logada. */
-const PROTECTED_PREFIXES: readonly string[] = []
+// modulo:supabase
+import { databaseConnectSources, updateSession } from '@/@supabase/session'
+// /modulo:supabase
+import { buildContentSecurityPolicy } from '@/utils/security-headers'
 
 /**
- * Diz se uma rota exige sessão.
- *
- * @param pathname - Caminho da URL, como `/painel/itens`.
- * @param prefixes - Começos de rota protegidos. Padrão: a lista deste arquivo.
- * @returns `true` quando o caminho é um dos prefixos ou está abaixo dele.
- *
- * @example
- * requiresSession('/painel/itens', ['/painel']) // true
- */
-export function requiresSession(
-  pathname: string,
-  prefixes: readonly string[] = PROTECTED_PREFIXES,
-): boolean {
-  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
-}
-
-/**
- * Renova o cookie de sessão e leva para `/entrar` quem chega sem sessão a uma rota protegida.
- *
- * @remarks
- * É filtro de navegação, não de segurança: quem autoriza é a RLS. Usa `getClaims()`, que valida o
- * token, e nunca `getSession()`, que só lê o cookie. Sem nenhuma rota protegida e sem `.env`, o
- * proxy não faz nada, para o projeto recém-criado abrir.
+ * Passo do proxy que pode trocar a resposta, como a renovação de sessão.
  *
  * @param request - Requisição que o Next entrega.
- * @returns A resposta que segue para a rota, ou o redirecionamento.
- * @throws Error quando há rota protegida e as variáveis do Supabase não estão preenchidas.
+ * @param response - Resposta montada até aqui.
+ * @param forward - Monta de novo a resposta que segue para a rota, com o nonce e a CSP.
+ * @returns A resposta para o próximo passo.
+ */
+export type ProxyStep = (
+  request: NextRequest,
+  response: NextResponse,
+  forward: () => NextResponse,
+) => NextResponse | Promise<NextResponse>
+
+/** Passos que rodam depois da CSP, em ordem. */
+const STEPS: readonly ProxyStep[] = [
+  // modulo:supabase
+  updateSession,
+  // /modulo:supabase
+]
+
+/** Origens extras que o navegador chama por `fetch` ou WebSocket. */
+const CONNECT_SOURCES: readonly string[] = [
+  // modulo:supabase
+  ...databaseConnectSources(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  // /modulo:supabase
+]
+
+/**
+ * Gera o nonce e a Content-Security-Policy da requisição e roda os passos do projeto.
+ *
+ * @remarks
+ * O Next lê o nonce do header `Content-Security-Policy` da requisição e o aplica nos scripts dele.
+ * Script de terceiros pega o valor no header `x-nonce`. A CSP vai também na resposta, inclusive no
+ * redirecionamento.
+ *
+ * @param request - Requisição que o Next entrega.
+ * @returns A resposta que segue para a rota, ou o redirecionamento de algum passo.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  if (PROTECTED_PREFIXES.length === 0 && !process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    return NextResponse.next()
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
+  const policy = buildContentSecurityPolicy({
+    nonce,
+    isDev: process.env.NODE_ENV === 'development',
+    connectSources: CONNECT_SOURCES,
+  })
+
+  // Lê os headers na hora: um passo pode ter mudado os cookies da requisição.
+  const forward = (): NextResponse => {
+    const headers = new Headers(request.headers)
+    headers.set('x-nonce', nonce)
+    headers.set('Content-Security-Policy', policy)
+    return NextResponse.next({ request: { headers } })
   }
 
-  const env = getClientEnv()
-  let response = NextResponse.next({ request })
+  let response = forward()
+  for (const step of STEPS) response = await step(request, response, forward)
 
-  const supabase = createServerClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        // O cookie renovado vai para a requisição (a página o lê) e para a resposta (o navegador o
-        // guarda). Os cabeçalhos impedem que um CDN guarde resposta com cookie de sessão.
-        setAll: (cookiesToSet, headers) => {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          response = NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          )
-          Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value))
-        },
-      },
-    },
-  )
-
-  const { data } = await supabase.auth.getClaims()
-
-  if (data?.claims || !requiresSession(request.nextUrl.pathname)) return response
-
-  const redirect = NextResponse.redirect(new URL(SIGN_IN_PATH, request.url))
-  // Sem isto, o navegador ficaria com o cookie vencido.
-  response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie))
-  return redirect
+  response.headers.set('Content-Security-Policy', policy)
+  return response
 }
 
 /** Todas as rotas, menos arquivo estático e imagem. O Next lê em build: precisa ser constante. */
