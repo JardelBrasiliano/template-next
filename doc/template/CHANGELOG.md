@@ -36,6 +36,9 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 - `/auditar producao`: antes do PR para a `main`, o `revisor` confere acesso a dado de outra conta, rotas,
   login, pagamento e gasto de API. Um script escolhe os arquivos sensíveis que mudaram e, sem nenhum, não
   abre agente. No primeiro lançamento, ou com `producao tudo`, lê todos.
+- O `/configurar` religa módulo com código e variáveis, e não só com arquivos novos. O módulo declara
+  `encaixes/`, a versão vazia do que o app importa sempre, e `trechos`, as linhas do `.env.example`. A lista
+  de módulos vem de `modules/` e do `.projeto.json`, e não mais do script.
 - Job `pacotes` no CI: `pnpm audit --prod --audit-level high`, só no PR para a `main`.
 
 ### Mudado

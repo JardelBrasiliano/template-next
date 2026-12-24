@@ -1,6 +1,6 @@
 ---
 name: configurar
-description: Aplica o nome do projeto e liga ou desliga os módulos do template. Use uma vez, depois do /briefing inicial, ou para ligar o módulo e2e mais tarde. Não use para mudar regras nem skills (é /contexto).
+description: Aplica o nome do projeto e liga ou desliga os módulos do template. Use uma vez, depois do /briefing inicial, ou para ligar mais tarde um módulo que volta. Não use para mudar regras nem skills (é /contexto).
 argument-hint: "[nome-do-projeto]"
 disable-model-invocation: true
 model: sonnet
@@ -17,9 +17,11 @@ model: sonnet
      consequência de cada módulo. Inclua o nome do projeto (minúsculas, números e hífen).
 4. Simule: `node scripts/configurar.mjs --nome=<nome> --<modulo>=<true|false> ... --dry-run`. Passe só
    os módulos que mudam. Mostre quantos arquivos saem e **avise que módulo removido não volta**, menos
-   o `e2e`. Espere o sim.
+   o que tem "sim" em "Volta depois?", em `references/modulos.md`. Desligar um que volta apaga o que o
+   projeto mudou nos arquivos dele. Espere o sim.
 5. Rode sem `--dry-run`. O script instala as dependências e registra a ADR dos módulos.
-6. Rode `pnpm lint`, `pnpm typecheck` e `pnpm test`. Falhou? Corrija antes de seguir.
+6. Rode `pnpm lint`, `pnpm typecheck` e `pnpm test`. Falhou? Corrija antes de seguir. Só ligou ou desligou
+   um módulo num projeto em andamento? Faça o commit `chore: liga o módulo <nome>` e pare aqui.
 7. `LICENSE`: pergunte o nome do titular e troque `[NOME]` e `[ANO]`.
 8. Atualize `PROGRESS.md`: fase "MVP em construção", próximo passo
    "/clear e digitar /implementar mvp". Rode `sai configurar`.

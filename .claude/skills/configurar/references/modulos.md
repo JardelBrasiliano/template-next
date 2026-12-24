@@ -17,5 +17,5 @@
 
 ## Depois
 
-- Ligar o `e2e` num projeto em andamento: `/configurar` de novo. Só ele muda.
+- Ligar num projeto em andamento um módulo que volta: `/configurar` de novo. Só ele muda.
 - Precisa de um módulo que saiu? Copie os arquivos de um template novo, com ADR e revisão.
