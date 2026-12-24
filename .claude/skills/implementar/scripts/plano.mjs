@@ -22,6 +22,65 @@ export function lerPlano(texto) {
   return { comum, tarefas }
 }
 
+const GRUPO = { tarefas: 2, arquivos: 10, criterios: 6 }
+
+/** O campo da tarefa, do nome dele até o próximo item ou o fim da linha do `·`. */
+const campos = (texto, nomes) =>
+  [
+    ...texto.matchAll(
+      new RegExp(`\\*\\*(?:${nomes}):\\*\\*((?:(?!\\*\\*\\w+:\\*\\*|\\n- )[\\s\\S])*)`, 'g'),
+    ),
+  ]
+    .map(([, valor]) => valor)
+    .join('\n')
+
+function tamanhoDa({ texto }) {
+  const arquivos = campos(texto, 'Cria|Altera').match(/`[^`\s]+\.[a-z]+`/g) ?? []
+  let banco = false
+  // modulo:supabase
+  banco = arquivos.some((arquivo) => arquivo.startsWith('`supabase/'))
+  // /modulo:supabase
+  return {
+    arquivos: new Set(arquivos.filter((arquivo) => !/\.test\./.test(arquivo))),
+    criterios: criterios(campos(texto, 'Cobre')),
+    tela: texto.includes('**Design:**'),
+    banco,
+  }
+}
+
+/**
+ * Junta tarefas pequenas e seguidas, para o mesmo agente fazer as duas: cada agente novo relê o projeto.
+ * Não junta banco com tela, nem tarefa sem lista de arquivos, que não dá para medir.
+ */
+export function gruposDe(tarefas) {
+  const grupos = []
+  for (const tarefa of tarefas) {
+    const novo = tamanhoDa(tarefa)
+    const ultimo = grupos.at(-1)
+    const arquivos = new Set([...(ultimo?.arquivos ?? []), ...novo.arquivos])
+    const cobertos = new Set([...(ultimo?.criterios ?? []), ...novo.criterios])
+    const cabe =
+      ultimo &&
+      ultimo.arquivos.size > 0 &&
+      novo.arquivos.size > 0 &&
+      ultimo.tarefas.at(-1) === tarefa.n - 1 &&
+      ultimo.tarefas.length < GRUPO.tarefas &&
+      arquivos.size <= GRUPO.arquivos &&
+      cobertos.size <= GRUPO.criterios &&
+      !((ultimo.banco || novo.banco) && (ultimo.tela || novo.tela))
+    if (cabe)
+      Object.assign(ultimo, {
+        tarefas: [...ultimo.tarefas, tarefa.n],
+        arquivos,
+        criterios: cobertos,
+        tela: ultimo.tela || novo.tela,
+        banco: ultimo.banco || novo.banco,
+      })
+    else grupos.push({ ...novo, tarefas: [tarefa.n] })
+  }
+  return grupos.map(({ tarefas: numeros }) => numeros.join(' '))
+}
+
 /** Expande "CA1 a CA3" e devolve os critérios citados. */
 function criterios(texto) {
   const expandido = texto.replace(/\bCA(\d+) a CA(\d+)\b/g, (_, de, ate) =>

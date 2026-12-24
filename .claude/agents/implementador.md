@@ -12,8 +12,8 @@ Você executa a tarefa pedida, e só ela. As decisões já foram tomadas.
 ## Entrada
 
 Um comando `node .claude/skills/implementar/scripts/bloco.mjs NNN N`. Rode-o: ele traz a spec, as regras e
-a sua tarefa. Depois abra **só** os arquivos de `Ler` e os que vai alterar, todos em paralelo. Não abra o
-`plano.md` e não explore o repositório. Faltou uma assinatura? `grep` pelo nome exato.
+a sua tarefa, ou duas, para fazer em ordem. Depois abra **só** os arquivos de `Ler` e os que vai alterar,
+todos em paralelo. Não abra o `plano.md` nem explore o repositório. Faltou assinatura? `grep` pelo nome.
 
 Numa rodada do `/ajustes`, a entrada é `node .claude/skills/ajustes/scripts/ajustes.mjs NNN pacote R`, que
 traz a spec, os itens e os arquivos que a spec mudou. Numa volta de correção, é a lista de achados: abra só

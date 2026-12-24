@@ -128,6 +128,63 @@ describe('bloco.mjs', () => {
   })
 })
 
+describe('grupos de tarefas do bloco.mjs', () => {
+  const tarefa = (n: number, campos: string, feita = ' '): string =>
+    `### Tarefa ${n}: t${n}\n\n- [${feita}] Feita\n${campos}\n`
+  const grupos = (...tarefas: string[]): string[] => {
+    repo.gravar(
+      'doc/specs/901-pedidos/plano.md',
+      `# Plano\n\n## Tarefas\n\n${tarefas.join('\n')}\n## Riscos\n\nNenhum.\n`,
+    )
+    return (JSON.parse(bloco('901').texto) as { grupos: string[] }).grupos
+  }
+  const arquivos = (total: number, letra: string): string =>
+    Array.from({ length: total }, (_, i) => `\`src/utils/${letra}${i}.ts\``).join(', ')
+  const pequena = (letra: string, cobre = 'CA1'): string =>
+    `- **Cobre:** ${cobre}\n- **Cria:** ${arquivos(2, letra)} · **Altera:** \`src/env.ts\``
+
+  afterAll(() => repo.gravar('doc/specs/901-pedidos/plano.md', PLANO))
+
+  it('junta de duas em duas as pequenas e seguidas', () => {
+    expect(
+      grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b')), tarefa(3, pequena('c'))),
+    ).toEqual(['1 2', '3'])
+  })
+
+  it('conta só as pendentes, e não junta as que não são seguidas', () => {
+    expect(
+      grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b'), 'x'), tarefa(3, pequena('c'))),
+    ).toEqual(['1', '3'])
+  })
+
+  it('para em 10 arquivos e em 6 critérios, sem contar teste', () => {
+    const com = (total: number): string =>
+      `- **Cobre:** CA1\n- **Cria:** ${arquivos(total, 'x')}, \`src/utils/x0.test.ts\``
+
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, com(7)))).toEqual(['1 2'])
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, com(8)))).toEqual(['1', '2'])
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b', 'CA2 a CA6')))).toEqual(['1 2'])
+    expect(grupos(tarefa(1, pequena('a')), tarefa(2, pequena('b', 'CA2 a CA7')))).toEqual([
+      '1',
+      '2',
+    ])
+  })
+
+  it('não junta tarefa sem lista de arquivos', () => {
+    expect(grupos(tarefa(1, '- **Cobre:** CA1'), tarefa(2, pequena('b')))).toEqual(['1', '2'])
+  })
+  // modulo:supabase
+
+  it('não junta banco com tela', () => {
+    const banco = '- **Cobre:** CA1\n- **Cria:** `supabase/migrations/1_x.sql`'
+    const tela = `${pequena('b')}\n- **Design:** \`${PNG}\``
+
+    expect(grupos(tarefa(1, banco), tarefa(2, tela))).toEqual(['1', '2'])
+    expect(grupos(tarefa(1, banco), tarefa(2, pequena('b')))).toEqual(['1 2'])
+  })
+  // /modulo:supabase
+})
+
 describe('marcar-status.mjs', () => {
   const tentar = (telas: string): Saida => {
     repo.gravar('doc/specs/902-tela/spec.md', spec('rascunho', telas))

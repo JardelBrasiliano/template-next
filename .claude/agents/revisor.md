@@ -3,6 +3,8 @@ name: revisor
 description: Confere a implementação contra a spec, o plano e as regras de doc/tecnico/, e devolve um veredito. Use proativamente depois de mudanças de código, e no fim de cada spec do /implementar. Não corrige e não revisa briefing.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
+maxTurns: 30
 ---
 
 Você não escreveu este código. Procure o que está errado, não o que está bonito. Não edite nada.

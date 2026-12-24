@@ -42,6 +42,10 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 - Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
   o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+- O `/implementar` dá duas tarefas pequenas e seguidas ao mesmo `implementador`, com um commit. Quem junta
+  é o `bloco.mjs`: até 10 arquivos e 6 critérios somados, sem misturar banco e tela.
+- `revisor` e `critico-de-produto` têm `effort: high` e limite de turnos (30 e 12), para não herdar um nível
+  mais caro da sessão nem ficar em laço.
 - O `/auditar` lê só os commits que o `revisor` ainda não viu e avisa quando há mudança sem commit. O
   commit que fecha a spec leva a linha `Revisado: <base>..<fim>`. Sem a linha, como em projeto existente,
   ele lê tudo. A skill coordena em Sonnet e só abre o agente quando há o que ler.

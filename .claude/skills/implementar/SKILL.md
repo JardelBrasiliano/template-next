@@ -33,7 +33,7 @@ peça para o dono digitar `/implementar <alvo>` ou rodar `/model sonnet`.
 Leia `references/ciclo-por-spec.md` e siga:
 
 1. sem plano → `planejador` → confira com `bloco.mjs NNN`;
-2. cada tarefa pendente → `implementador` → **um commit**;
+2. cada item de `grupos` → `implementador` → **um commit**;
 3. `pnpm lint`, `pnpm typecheck`, `pnpm test` (e `pnpm build` na última spec);
 4. tem tela? `references/conferencia-visual.md`;
 5. `revisor`, **uma vez**.
@@ -59,6 +59,6 @@ Login, e-mail, pagamento ou sessão no fluxo? Sugira `/roteiro-manual` em uma li
 
 ## Regras
 
-- Um commit por tarefa, no formato da skill `commit`, com lint e tipos verdes. Nunca faça push.
+- Um commit por grupo de tarefas, no formato da skill `commit`, com lint e tipos verdes. Nunca faça push.
 - Não abra código nem o plano inteiro: isso é dos agentes. Saída de comando sempre cortada (`| tail -20`).
 - Vai parar no meio? Leia `references/quando-parar.md`. Não resolva sozinho o que a spec não diz.
