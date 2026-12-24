@@ -45,7 +45,7 @@ O trabalho sai da `dev` e volta para ela por PR. A `main` é produção e só re
 
 | Lugar | O que tem |
 | --- | --- |
-| `doc/produto/` | o que o produto é: objetivo, metas, KPIs, MVP, roadmap (nasce no `/briefing`) |
+| `doc/produto/` | o que o produto é: objetivo, regras, MVP, roadmap (nasce no `/briefing`) |
 | `doc/produto/design/` | as telas do design, que o código segue |
 | `doc/specs/` | uma pasta por funcionalidade: `spec.md` (o quê) e `plano.md` (como) |
 | `doc/specs/concluidas/` | as specs entregues, que saem da fila sozinhas ao concluir |

@@ -168,7 +168,7 @@ export function conferirProduto(travas, rel, skills) {
   if (skills.some((skill) => travas.produto.skills.includes(skill))) return null
   return {
     oQue: `mudar ${rel} à mão.`,
-    porQue: 'objetivo, KPI e escopo mudam com discussão e registro em decisoes.md.',
+    porQue: 'objetivo, regra e escopo mudam com discussão e registro em decisoes.md.',
     faca: '/briefing <ideia>.',
   }
 }

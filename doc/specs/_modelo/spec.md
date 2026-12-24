@@ -2,7 +2,7 @@
 numero: NNN
 nome: nome-curto
 status: rascunho
-kpi: qual KPI de doc/produto/produto.md esta spec move
+ajuda: o que esta spec melhora no objetivo de doc/produto/produto.md
 ---
 
 # NNN. Título

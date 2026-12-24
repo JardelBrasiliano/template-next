@@ -2,6 +2,24 @@
 
 Adapte ao caso. Cada pergunta traz opções com a consequência, e a recomendada primeiro.
 
+## Objetivo
+
+- **O que você quer deste projeto?** Receita · uso (gente usando, dinheiro depois) · aprendizado (praticar,
+  portfólio, faculdade) · cliente (escopo e prazo combinados). Um só: é ele que decide o corte. Recomende
+  o que o pedido indica, e pergunte só a linha do escolhido:
+
+| Objetivo | Pergunte | No MVP |
+| --- | --- | --- |
+| Receita | quem paga, quanto e como (assinatura, compra única, anúncio, comissão); quanto custa a alternativa; por onde chegam os primeiros | uma forma de cobrar, ainda que à mão (Pix, link de pagamento) |
+| Uso | por onde chegam os primeiros; o que os faz voltar ou chamar alguém | o que traz a pessoa de volta; cobrança é roadmap |
+| Aprendizado | o que quer praticar ou mostrar; quem avalia, e quando | o que se quer praticar, mesmo que o público não peça |
+| Cliente | quem aprova; o que foi combinado; quem mantém depois | só o combinado; o resto vira proposta |
+
+- **Qual ação mostra que a pessoa tirou proveito?** Uma só, com verbo: "terminar um simulado", "enviar um
+  orçamento". É a **ação principal**.
+- **Quer acompanhar algum número?** Não, lanço e analiso depois · sim (qual, e de onde ele sai). Pergunte
+  uma vez, junto com outras, e não insista.
+
 ## Problema
 
 - **O que a pessoa faz hoje, sem o produto?** Planilha ou papel (há hábito, e você compete com o
@@ -16,14 +34,6 @@ Adapte ao caso. Cada pergunta traz opções com a consequência, e a recomendada
   largo demais.
 - **Quem paga é quem usa?** Sim · não (são dois públicos, e o pagante precisa de valor próprio)
 - **Quem claramente não é o público?**
-
-## Metas e KPIs
-
-- **Que número diz, em 3 meses, que deu certo?** Uso repetido (recomendado) · tarefa concluída ·
-  receita · cadastros (vaidade: não diz se serviu)
-- **Qual é o valor de hoje?** Conhecido · estimado · zero, e a linha de base sai do primeiro mês
-- **De onde sai a medição?** Consulta no próprio banco (barato) · ferramenta de analytics (custo e
-  privacidade) · entrevista (serve até 20 pessoas)
 
 ## Escopo
 

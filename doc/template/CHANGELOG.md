@@ -34,6 +34,10 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 - `/auditar` e `/revisar-codigo` rodam no agente `revisor`, só com as ferramentas de leitura e o
   Bash. Antes abriam o `general-purpose`, que começa com todas as ferramentas no contexto. O
   `/revisar-codigo` passa a usar sempre Opus; antes usava o modelo da sessão.
+- O `/briefing` pergunta o objetivo do projeto (receita, uso, aprendizado ou cliente) e adapta as
+  perguntas e o corte do MVP a ele. KPI, meta e prazo viram opcionais, e a "ação principal" ocupa o
+  lugar da métrica norte. Nos modelos de spec e de roadmap, o campo `kpi` passa a ser `ajuda`. Projeto
+  existente não precisa mudar nada: nenhum script lê esse campo.
 
 ### Removido
 

@@ -6,7 +6,7 @@
 
 ## Specs, na ordem de construção
 
-| Ordem | Spec | Entrega | KPI |
+| Ordem | Spec | Entrega | Ajuda em |
 | --- | --- | --- | --- |
 | 1 | 001-nome | | |
 
@@ -22,8 +22,7 @@
 ## Pronto quando
 
 - [ ] Todas as specs `concluída`, com lint, tipos, testes e build verdes.
-- [ ] Uma pessoa do público faz o fluxo principal sem ajuda.
-- [ ] O KPI principal já é medido.
+- [ ] Uma pessoa do público faz a ação principal sem ajuda.
 
 ## Feito à mão por enquanto
 

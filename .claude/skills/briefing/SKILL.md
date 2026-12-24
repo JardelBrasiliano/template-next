@@ -1,6 +1,6 @@
 ---
 name: briefing
-description: Discute o produto ou uma funcionalidade com rigor antes de existir código, e registra objetivo, KPIs, MVP e decisões. Use para ideia nova, item do roadmap ou mudança de escopo. Não use para algo pequeno e já decidido (é /spec).
+description: Discute o produto ou uma funcionalidade com rigor antes de existir código, e registra objetivo, MVP e decisões. Use para ideia nova, item do roadmap ou mudança de escopo. Não use para algo pequeno e já decidido (é /spec).
 argument-hint: "[ideia ou item do roadmap]"
 disable-model-invocation: true
 model: opus
@@ -49,6 +49,6 @@ insistir depois de ouvir o risco, a decisão é dele: registre o risco e siga.
 
 ## Regras
 
-- Meta sem prazo, KPI sem forma de medir e métrica de vaidade não entram: proponha a troca.
+- O dono pode lançar primeiro e analisar depois: não cobre KPI, meta, prazo nem prova de demanda.
 - O que o dono não sabe vira `[A DEFINIR: ...]` no documento e um item em "Hipóteses e riscos".
 - Commit: `docs(produto): registra briefing inicial` ou `docs(produto): decide <funcionalidade>`.
