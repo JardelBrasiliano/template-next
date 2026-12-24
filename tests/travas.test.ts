@@ -192,6 +192,47 @@ describe('checks do pre-commit e do CI', () => {
     expect(conferir('check-specs').erro).toContain('/spec reabrir 001')
   })
 
+  it('check-specs: só a spec técnica pode ser apagada', () => {
+    const pasta = 'doc/specs/002-b'
+    const tecnica = `${SPEC('aprovada')}
+## Comportamento
+
+Nada muda para a pessoa. O cálculo sai da tela.
+
+## Regras de negócio
+
+Nenhuma
+
+## Dados
+
+Nenhum.
+
+## Telas de referência
+
+Nenhuma tela.
+`
+    const apagar = (texto: string): Saida => {
+      repo.git('switch', '-q', 'main')
+      repo.gravar(`${pasta}/spec.md`, texto)
+      repo.commit('spec 002')
+      repo.git('switch', '-q', '-C', 'feat/x')
+      rmSync(join(repo.pasta, pasta), { recursive: true })
+      return conferir('check-specs')
+    }
+
+    expect(apagar(tecnica).codigo).toBe(0)
+    for (const [frase, outra] of [
+      ['Nada muda para a pessoa.', 'Nada muda para a pessoa, só o botão.'],
+      ['Nenhuma\n', 'RN01\n'],
+      ['Nenhum.', 'Nenhum dado novo, mas a permissão muda.'],
+      ['Nenhuma tela.', '[SEM DESIGN]'],
+      ['## Dados', '## Outra'],
+    ] as const) {
+      expect(tecnica).toContain(frase)
+      expect(apagar(tecnica.replace(frase, outra)).erro).toContain('/spec reabrir 002')
+    }
+  })
+
   it('check-dependencias: pacote novo exige ADR; troca de versão não', () => {
     repo.gravar('package.json', '{"dependencies":{"react":"2"}}')
     expect(conferir('check-dependencias').codigo).toBe(0)
