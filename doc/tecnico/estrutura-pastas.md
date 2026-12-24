@@ -56,6 +56,8 @@ que atualiza este arquivo e a lista em `.claude/travas/travas.json`.
 
 | Arquivo | Onde |
 | --- | --- |
-| `page.tsx` | toda rota, com `metadata` do título |
+| `page.tsx` | toda rota, com `metadata` do título. A pública declara `alternates.canonical` |
+| `(publico)/`, `(app)/` | página pública, que entra em `PUBLIC_ROUTES`, e área logada, com `noindex` e o prefixo em `APP_ROUTE_PREFIXES` (`constants/site.ts`) |
+| `robots.ts`, `sitemap.ts`, `manifest.ts`, `icon`, `opengraph-image` | raiz de `app/`, chamando `utils/seo.ts`. Nada com extensão de `scripts/waf.mjs` |
 | `error.tsx` | raiz e um por grupo, usando `components/ErrorScreen` |
 | `not-found.tsx` | raiz, e no segmento de uma entidade (`[id]`) com volta para a lista |

@@ -4,6 +4,8 @@ Nenhum segredo entra no repositório: ele fica no painel da Vercel.
 
 ## Primeira vez
 
+Antes do primeiro deploy de produção, siga `lancamento.md`: marcadores, HTTPS, WAF e buscadores.
+
 1. Na Vercel, importe o repositório. O framework é detectado, e o build é `pnpm build`.
 2. Em Settings > Git, confira que a branch de produção é a `main`. A `dev` e os PRs ganham endereço
    de prévia.
