@@ -82,11 +82,14 @@ function extrair(repo, ref, pasta) {
 }
 
 /**
- * Passa a cópia pelo configurar.mjs dela, com o nome e os módulos do projeto.
+ * Deixa a cópia como o /configurar deixou o projeto: o configurar.mjs dela, com o nome e os módulos
+ * do projeto, e depois o prettier do projeto, que o /configurar também roda. Sem o prettier, arquivo
+ * que o dono não tocou pareceria mudado, e o merge acusaria conflito falso.
  * @param {string} pasta
  * @param {Record<string, unknown>} projeto
+ * @param {string} raiz pasta do projeto, de onde vem o prettier
  */
-function normalizar(pasta, projeto) {
+function normalizar(pasta, projeto, raiz) {
   const modulos = join(pasta, 'modules')
   const opcoes = existsSync(modulos)
     ? readdirSync(modulos)
@@ -101,6 +104,13 @@ function normalizar(pasta, projeto) {
     [join(pasta, 'scripts/configurar.mjs'), `--nome=${projeto.nome}`, ...opcoes, '--sem-instalar'],
     { cwd: pasta, stdio: 'pipe', env: { ...process.env, CONFIGURAR_RAIZ: pasta } },
   )
+  const prettier = join(raiz, 'node_modules/prettier/bin/prettier.cjs')
+  if (!existsSync(prettier))
+    recusar('falta o prettier do projeto: rode pnpm install e tente de novo.')
+  execFileSync(process.execPath, [prettier, '--write', '--log-level', 'silent', '.'], {
+    cwd: pasta,
+    stdio: 'pipe',
+  })
 }
 
 /** Arquivos de uma pasta, relativos a ela, com `/`. @param {string} pasta @returns {string[]} */
@@ -243,8 +253,8 @@ export async function atualizar({ raiz, repo, temp, origem, simular, base, desti
   const pastaNova = join(temp, 'nova')
   extrair(repo, base.ref, pastaBase)
   extrair(repo, destino.ref, pastaNova)
-  normalizar(pastaBase, projeto)
-  normalizar(pastaNova, projeto)
+  normalizar(pastaBase, projeto, raiz)
+  normalizar(pastaNova, projeto, raiz)
 
   const regras = lerManifesto(readFileSync(join(pastaNova, MANIFESTO), 'utf8'))
   const doProjeto = git(['ls-files', '-z'], { cwd: raiz }).split('\0').filter(Boolean)

@@ -37,6 +37,7 @@
     ["template", "eslint.config.mjs"],
     ["template", "next.config.ts"],
     ["template", "panda.config.ts"],
+    ["template", "playwright.config.ts"],
     ["template", "pnpm-workspace.yaml"],
     ["template", "postcss.config.cjs"],
     ["template", "tsconfig.json"],

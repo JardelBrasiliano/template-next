@@ -6,13 +6,15 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { classificar, lerManifesto, MANIFESTO } from '../scripts/travas/manifesto.mjs'
 
@@ -40,6 +42,7 @@ let pasta: string
 let modelo: string
 let produto: string
 let commitDaV1: string
+let commitDoProjeto: string
 
 const git = (cwd: string, ...args: string[]): string =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
@@ -58,6 +61,10 @@ const existe = (base: string, rel: string): boolean => existsSync(join(base, rel
 const gravar = (base: string, rel: string, texto: string): void => {
   mkdirSync(dirname(join(base, rel)), { recursive: true })
   writeFileSync(join(base, rel), texto)
+}
+const PRETTIER = join(RAIZ, 'node_modules/prettier/bin/prettier.cjs')
+const formatar = (cwd: string): void => {
+  execFileSync(process.execPath, [PRETTIER, '--write', '--log-level', 'silent', '.'], { cwd })
 }
 const trocarTitulo = (base: string, rel: string, titulo: string): void =>
   gravar(base, rel, ler(base, rel).replace(/^# .*$/m, `# ${titulo}`))
@@ -97,6 +104,14 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     gravar(modelo, 'src/features/extra/Extra/index.tsx', 'export {}\n')
     gravar(modelo, 'doc/produto/novo.md', '# Do template\n')
     rmSync(join(modelo, 'doc/tecnico/react-query.md'))
+    // O configurar regrava o travas.json ao tirar o banco; sem o prettier nas cópias, este arquivo
+    // que o projeto não tocou daria conflito falso.
+    const travas = JSON.parse(ler(modelo, '.claude/travas/travas.json')) as {
+      contexto: { caminhos: string[] }
+    }
+    travas.contexto.caminhos.push('.novo-caminho')
+    gravar(modelo, '.claude/travas/travas.json', `${JSON.stringify(travas, null, 2)}\n`)
+    formatar(modelo)
     const pacote = JSON.parse(ler(modelo, 'package.json')) as {
       devDependencies: Record<string, string>
     }
@@ -133,12 +148,24 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     }
     projeto.template.origem = modelo
     gravar(produto, '.projeto.json', `${JSON.stringify(projeto, null, 2)}\n`)
+    // Como o /configurar de verdade: as dependências instaladas e o prettier rodado.
+    symlinkSync(join(RAIZ, 'node_modules'), join(produto, 'node_modules'))
+    appendFileSync(join(produto, '.git/info/exclude'), '\nnode_modules\n')
+    formatar(produto)
     appendFileSync(join(produto, 'doc/tecnico/deploy.md'), '\nLinha do projeto.\n')
     trocarTitulo(produto, 'doc/tecnico/arquitetura.md', 'Arquitetura do projeto')
     gravar(produto, 'doc/specs/003-antiga/spec.md', '---\nstatus: concluída\n---\n\n# Antiga\n')
     commitar(produto, 'chore: configura o projeto')
+    commitDoProjeto = git(produto, 'rev-parse', 'HEAD').trim()
     git(produto, 'switch', '-q', '-c', 'chore/atualiza')
   }, 120_000)
+
+  // Cada caso começa do projeto recém-configurado, sem depender do anterior.
+  beforeEach(() => {
+    git(produto, 'switch', '-q', '-f', 'chore/atualiza')
+    git(produto, 'reset', '-q', '--hard', commitDoProjeto)
+    git(produto, 'clean', '-q', '-fd')
+  })
 
   afterAll(() => {
     rmSync(pasta, { recursive: true, force: true })
@@ -176,6 +203,9 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     expect(ler(produto, 'doc/tecnico/arquitetura.md')).toContain('>>>>>>> template 1.1.0')
     expect(existe(produto, 'scripts/novo-do-template.mjs')).toBe(true)
     expect(existe(produto, 'doc/tecnico/react-query.md')).toBe(false)
+    expect(ler(produto, '.claude/travas/travas.json')).toContain('.novo-caminho')
+    expect(texto).not.toMatch(/CONFLITO\s+\.claude\/travas\/travas\.json/)
+    expect(texto).toMatch(/CONFLITO\s+doc\/tecnico\/arquitetura\.md/)
     // Módulo desligado não volta; semente só nasce; o que é do projeto não muda.
     expect(existe(produto, 'doc/tecnico/rls-e-permissoes.md')).toBe(false)
     expect(ler(produto, 'src/features/inicio/Inicio/index.tsx')).not.toContain('marca da 1.1.0')
@@ -196,7 +226,6 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
   }, 60_000)
 
   it('com --base de antes da versão, roda a migração das specs concluídas', () => {
-    git(produto, 'reset', '-q', '--hard', 'HEAD~1')
     const { texto } = atualizar(produto, `--base=${commitDaV1}`)
 
     expect(texto).toContain('migração')
@@ -204,12 +233,25 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     expect(existe(produto, 'doc/specs/003-antiga')).toBe(false)
   }, 60_000)
 
-  it('todo arquivo do template tem regra no manifesto', () => {
+  it('todo arquivo do template tem regra no manifesto, até os de módulo guardado', () => {
     const regras = lerManifesto(ler(RAIZ, MANIFESTO))
     const arquivos = git(RAIZ, 'ls-files', '--cached', '--others', '--exclude-standard')
       .split('\n')
       .filter((rel) => rel && existsSync(join(RAIZ, rel)))
+    // O módulo religável guarda em modules/<nome>/files/ o que vai para a raiz quando ligado.
+    const guardados = readdirSync(join(RAIZ, 'modules')).flatMap((modulo) => {
+      const base = join(RAIZ, 'modules', modulo, 'files')
+      return existsSync(base)
+        ? readdirSync(base, { recursive: true, withFileTypes: true })
+            .filter((item) => item.isFile())
+            .map((item) => join(item.parentPath, item.name).slice(base.length + 1))
+        : []
+    })
 
-    expect(arquivos.filter((rel) => classificar(regras, rel) === null)).toEqual([])
+    expect(arquivos.length).toBeGreaterThan(0)
+    expect(guardados).toContain('playwright.config.ts')
+    expect([...arquivos, ...guardados].filter((rel) => classificar(regras, rel) === null)).toEqual(
+      [],
+    )
   })
 })
