@@ -26,6 +26,10 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 - `template.origem` e `template.versao` em `.projeto.json`.
 - Hook `pre-push` que recusa push do projeto para o repositório do template.
 - Trava `check-manifesto`: no template, arquivo novo precisa de regra no manifesto.
+- `pnpm mvp:limpar`: com todas as specs do MVP concluídas, lista os arquivos do MVP, os textos que o citam
+  e o código sem uso (`knip`, sem virar dependência). Com `--aplicar`, apaga `mvp.md` e `prompt-mvp.md`,
+  passa a lista "Feito à mão" para o roadmap e registra em `decisoes.md`. O `/implementar` e o início da
+  sessão lembram enquanto a limpeza não for feita. Spec e plano ficam, porque o `/ajustes` lê os dois.
 
 ### Mudado
 

@@ -38,6 +38,12 @@ export function ordemDoMvp() {
   )
 }
 
+/** Todas as specs do MVP estão concluídas, e o mvp.md ainda está aqui. */
+export function mvpEntregue() {
+  const ordem = ordemDoMvp()
+  return ordem.length > 0 && ordem.every((numero) => acharSpec(numero)?.status === 'concluída')
+}
+
 /**
  * Spec de tela só é aprovada com o design ligado a ela, ou com o dono ciente de que não há.
  * Devolve o que falta, ou null.

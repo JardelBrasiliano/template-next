@@ -28,6 +28,7 @@ Com o banco: `pnpm db:start`, copie `.env.example` para `.env.development.local`
 | Planejar uma spec | `/plano NNN` | Opus |
 | Construir | `/implementar NNN` | Sonnet |
 | Ajustar o que ficou pronto | `/ajustes NNN <o que mudar>` | Sonnet |
+| Tirar os arquivos do MVP entregue e achar código sem uso | `pnpm mvp:limpar` | nenhum |
 | Revisar antes do PR | `/auditar` | Opus |
 | Saber onde parei e como continuar | `/retomar` | Sonnet |
 | Registrar uma decisão técnica | `/adr` | Opus |

@@ -1,7 +1,7 @@
 // Diz em que modo o /briefing roda e o que já existe. Saída: um JSON curto.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
-import { listarSpecs } from '../../implementar/scripts/specs.mjs'
+import { listarSpecs, mvpEntregue } from '../../implementar/scripts/specs.mjs'
 
 const listar = (pasta, padrao) =>
   existsSync(pasta)
@@ -22,9 +22,14 @@ const roadmap = listar('doc/produto/roadmap', /^\d{2}-.*\.md$/).map((nome) => ({
 }))
 const maior = Math.max(0, ...specs.map(({ spec }) => Number(spec.slice(0, 3))))
 
+const temProduto = existsSync('doc/produto/produto.md')
+// Sem mvp.md, o MVP já foi entregue e limpo pelo `pnpm mvp:limpar`.
+const entregue = temProduto && (mvpEntregue() || !existsSync('doc/produto/mvp.md'))
+
 console.log(
   JSON.stringify({
-    modo: existsSync('doc/produto/produto.md') ? 'funcionalidade' : 'inicial',
+    modo: temProduto ? 'funcionalidade' : 'inicial',
+    fase: entregue ? 'no ar' : 'antes de lançar',
     proximoNumero: String(maior + 1).padStart(3, '0'),
     specs,
     roadmap,

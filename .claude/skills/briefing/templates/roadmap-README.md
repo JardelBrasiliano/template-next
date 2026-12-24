@@ -1,6 +1,6 @@
 # Roadmap
 
-O que ficou fora do MVP, na ordem em que faz sentido hoje. Cada item tem um gatilho, não uma data.
+O que ainda não entrou, na ordem em que faz sentido hoje. Cada item tem um gatilho, não uma data.
 
 | Ordem | Item | Ajuda em | Status | Gatilho |
 | --- | --- | --- | --- | --- |
