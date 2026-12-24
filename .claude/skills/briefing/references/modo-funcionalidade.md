@@ -2,6 +2,12 @@
 
 Até 2 rodadas.
 
+## Antes: o que o funil diz
+
+Só com `funil: true` no passo 2. Rode `pnpm funil` e leve à rodada 1 a maior queda: a ideia mexe nesse
+passo? Copie as linhas que pesaram para o rascunho, que o crítico não roda comando. É pista, não prova: o
+dono pode seguir contra o número. O comando falhou? Diga em uma linha o que ele pediu e siga sem ele.
+
 ## Rodada 1: vale a pena?
 
 Fecha: por que agora, o que ela melhora no objetivo de `produto.md` (chegar gente, usar, voltar, pagar,

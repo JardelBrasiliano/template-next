@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 
+import { Analytics } from '@/@analytics'
 import { QueryProvider } from '@/providers/QueryProvider'
 import { buildRootMetadata } from '@/utils/seo'
 
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: Props): Promise<ReactNode
   return (
     <html lang="pt-BR">
       <body>
+        <Analytics />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

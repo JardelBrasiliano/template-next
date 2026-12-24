@@ -15,7 +15,8 @@ deploy do dia a dia está em `deploy.md`. O porquê das regras de CSP e de WAF e
 - [ ] Logo do produto: troque `src/app/icon.tsx` por `icon.png` e `apple-icon.png`, e
       `opengraph-image.tsx` por `opengraph-image.png` (1200 x 630). Ponha os ícones de 192 e 512 px
       no `manifest.ts`.
-- [ ] Analytics, chat ou outro script de terceiros? A origem dele vai na CSP
+- [ ] Analytics? O módulo `analytics`, ligado pelo `/configurar`, traz GA4, banner de cookies e CSP. Chat
+      ou outro script de terceiros? A origem dele vai na CSP
       (`src/utils/security-headers.ts`), o `nonce` vem do header `x-nonce`, e cookie não essencial
       pede banner de consentimento e uma linha na política de privacidade.
 - [ ] Rota pública nova está em `PUBLIC_ROUTES`, com `alternates.canonical`. Rota logada está em

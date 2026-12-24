@@ -13,6 +13,7 @@ src/
 │       └── _components/<Nome>/
 ├── components/<Nome>/        com lógica, de telas de domínios diferentes
 ├── services/<dominio>/       <dominio>.{types,api,mutations,keys,queries,errors,source}.ts, index.ts
+├── @analytics/               medição do módulo `analytics`; desligado, só o encaixe vazio
 ├── @design-system/           tokens/, atoms/, molecules/, organisms/, templates/
 ├── @supabase/                client.ts, server.ts, session.ts, database.types.ts <!-- linha:supabase -->
 ├── providers/<Nome>/

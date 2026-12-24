@@ -26,10 +26,13 @@ const temProduto = existsSync('doc/produto/produto.md')
 // Sem mvp.md, o MVP já foi entregue e limpo pelo `pnpm mvp:limpar`.
 const entregue = temProduto && (mvpEntregue() || !existsSync('doc/produto/mvp.md'))
 
+const projeto = existsSync('.projeto.json') ? JSON.parse(readFileSync('.projeto.json', 'utf8')) : {}
+
 console.log(
   JSON.stringify({
     modo: temProduto ? 'funcionalidade' : 'inicial',
     fase: entregue ? 'no ar' : 'antes de lançar',
+    funil: entregue && projeto.analytics === true,
     proximoNumero: String(maior + 1).padStart(3, '0'),
     specs,
     roadmap,

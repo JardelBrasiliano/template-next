@@ -1,0 +1,35 @@
+{
+  "files": [
+    "src/@analytics",
+    "doc/tecnico/analytics.md",
+    "scripts/funil.mjs",
+    "tests/funil.test.ts"
+  ],
+  "dependencies": [],
+  "devDependencies": {},
+  "scripts": {
+    "funil": "node --env-file-if-exists=.env.development.local scripts/funil.mjs"
+  },
+  "ciJobs": [],
+  "envVars": ["NEXT_PUBLIC_GA_MEASUREMENT_ID", "GA_PROPERTY_ID", "GOOGLE_APPLICATION_CREDENTIALS"],
+  "gitignore": [],
+  "hooks": [],
+  "permissions": [],
+  "skills": [],
+  "chave": "analytics",
+  "descricao": "Funil no Google Analytics 4, com consentimento de cookies e leitura por `pnpm funil`",
+  "religavel": true,
+  "trechos": {
+    ".env.example": [
+      "# ID da métrica do GA4 (G-XXXXXXX). Só no ambiente de produção: vazio, nada é medido e o banner de",
+      "# cookies não aparece (doc/tecnico/analytics.md).",
+      "NEXT_PUBLIC_GA_MEASUREMENT_ID=",
+      "",
+      "# Leitura do funil por `pnpm funil`. Só o script lê: ficam no seu computador, nunca na Vercel nem em",
+      "# src/env.server.ts. O primeiro é o número da propriedade. O segundo é o caminho da chave da conta de",
+      "# serviço, fora do projeto.",
+      "GA_PROPERTY_ID=",
+      "GOOGLE_APPLICATION_CREDENTIALS="
+    ]
+  }
+}

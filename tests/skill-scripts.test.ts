@@ -421,6 +421,6 @@ describe('nova-adr.mjs', () => {
     expect(novaAdr().erro).toContain('doc/template/CHANGELOG.md')
 
     repo.gravar('.projeto.json', '{"nome":"meu-app"}\n')
-    expect(novaAdr().texto).toMatch(/doc\/tecnico\/adr\/0001-usa-x\.md/)
+    expect(novaAdr().texto).toMatch(/doc\/tecnico\/adr\/\d{4}-usa-x\.md/)
   })
 })

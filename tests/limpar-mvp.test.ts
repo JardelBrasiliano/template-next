@@ -20,9 +20,12 @@ const limpar = (...args: string[]): Saida =>
 const ler = (rel: string): string => readFileSync(join(repo.pasta, rel), 'utf8')
 const existe = (rel: string): boolean => existsSync(join(repo.pasta, rel))
 const iniciar = (): string => repo.node('.claude/hooks/contexto-inicial.mjs', [], {}).texto
-const fase = (): string =>
-  (JSON.parse(repo.node('.claude/skills/briefing/scripts/estado.mjs').texto) as { fase: string })
-    .fase
+const estado = (): { fase: string; funil: boolean } =>
+  JSON.parse(repo.node('.claude/skills/briefing/scripts/estado.mjs').texto) as {
+    fase: string
+    funil: boolean
+  }
+const fase = (): string => estado().fase
 
 /** Conclui a 902, a última do MVP. */
 function concluirTudo(): void {
@@ -75,6 +78,15 @@ describe('mvp:limpar', () => {
     expect(repo.git('status', '--porcelain')).toBe('')
     expect(iniciar()).toContain('pnpm mvp:limpar')
     expect(fase()).toBe('no ar')
+  })
+
+  it('o /briefing só lê o funil com o app no ar e o analytics ligado', () => {
+    repo.gravar('.projeto.json', '{"nome":"meu-app","analytics":true}\n')
+    expect(estado().funil).toBe(false)
+    concluirTudo()
+    expect(estado().funil).toBe(true)
+    repo.gravar('.projeto.json', '{"nome":"meu-app","analytics":false}\n')
+    expect(estado().funil).toBe(false)
   })
 
   it('com --aplicar, apaga, guarda as tarefas manuais e passa na trava de produto', () => {

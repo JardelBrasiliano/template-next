@@ -18,6 +18,7 @@
 | responsivo | sim ou não | |
 | adr-rigido | sim ou não | |
 | e2e | sim ou não | |
+| analytics | sim ou não | |
 
 ## Pronto quando
 

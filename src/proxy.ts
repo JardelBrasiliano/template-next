@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
+import { ANALYTICS_CONNECT_SOURCES, ANALYTICS_IMAGE_SOURCES } from '@/@analytics/csp'
 // modulo:supabase
 import { databaseConnectSources, databaseImageSources, updateSession } from '@/@supabase/session'
 // /modulo:supabase
@@ -30,6 +31,7 @@ const STEPS: readonly ProxyStep[] = [
 
 /** Origens extras que o navegador chama por `fetch` ou WebSocket. */
 const CONNECT_SOURCES: readonly string[] = [
+  ...ANALYTICS_CONNECT_SOURCES,
   // modulo:supabase
   ...databaseConnectSources(process.env.NEXT_PUBLIC_SUPABASE_URL),
   // /modulo:supabase
@@ -37,6 +39,7 @@ const CONNECT_SOURCES: readonly string[] = [
 
 /** Origens extras de imagem carregada direto pelo navegador. */
 const IMAGE_SOURCES: readonly string[] = [
+  ...ANALYTICS_IMAGE_SOURCES,
   // modulo:supabase
   ...databaseImageSources(process.env.NEXT_PUBLIC_SUPABASE_URL),
   // /modulo:supabase
