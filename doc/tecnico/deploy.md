@@ -1,6 +1,8 @@
 # Deploy na Vercel
 
-Nenhum segredo entra no repositório: ele fica no painel da Vercel.
+Nenhum segredo entra no repositório: ele fica no painel da Vercel. A trava `check-segredos` recusa o
+commit com chave colada. A chave já foi para o GitHub? Apagar não basta: gere outra no serviço e troque
+na Vercel.
 
 ## Primeira vez
 
@@ -32,5 +34,6 @@ que não a usa.
 ## A cada entrega
 
 1. PR para a `dev`, CI verde, revisão.
-2. PR da `dev` para a `main`. O merge publica em produção.
+2. PR da `dev` para a `main`. O merge publica em produção. Aqui o CI roda também o `pnpm audit`: falha
+   alta ou crítica em pacote de produção se resolve atualizando o pacote.
 3. Deu errado: na Vercel, Deployments > a anterior > Instant Rollback. Depois corrija com calma.

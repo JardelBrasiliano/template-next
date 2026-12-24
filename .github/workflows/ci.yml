@@ -50,6 +50,21 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: node scripts/travas/todas.mjs --range "origin/${{ github.base_ref }}...HEAD"
+
+  # Só no PR para a main: falha nova num pacote de terceiros não trava o trabalho do dia a dia. Lê o
+  # lockfile, sem instalar nada.
+  pacotes:
+    name: Falha conhecida em pacote de produção
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm audit --prod --audit-level high
   # modulo:supabase
 
   # Aplica as migrations num banco limpo, confere os tipos gerados e roda os testes pgTAP. Não usa

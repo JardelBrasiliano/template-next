@@ -30,6 +30,10 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
   e o código sem uso (`knip`, sem virar dependência). Com `--aplicar`, apaga `mvp.md` e `prompt-mvp.md`,
   passa a lista "Feito à mão" para o roadmap e registra em `decisoes.md`. O `/implementar` e o início da
   sessão lembram enquanto a limpeza não for feita. Spec e plano ficam, porque o `/ajustes` lê os dois.
+- A trava de segredos recusa chave colada em qualquer arquivo de texto: pagamento, banco, IA, e-mail,
+  nuvem, GitHub e chave privada. Os formatos estão em `scripts/travas/segredos.mjs`. Antes só olhava o
+  nome das variáveis `NEXT_PUBLIC_`. A mensagem diz o tipo e a linha, nunca o valor.
+- Job `pacotes` no CI: `pnpm audit --prod --audit-level high`, só no PR para a `main`.
 
 ### Mudado
 

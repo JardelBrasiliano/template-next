@@ -1,6 +1,6 @@
 // As regras das travas, sem tocar em disco nem em git. Os hooks e os scripts check-* usam estas
 // mesmas funções, então a regra é uma só nas três camadas.
-import { findSecretPublicNames } from './segredos.mjs'
+import { findSecretPublicNames, findSecretValues } from './segredos.mjs'
 
 /** @typedef {import('./nucleo.mjs').Bloqueio} Bloqueio */
 
@@ -248,6 +248,25 @@ export function conferirEstrutura(travas, rel) {
 }
 
 /**
+ * Chave secreta colada em qualquer arquivo, inclusive doc e teste. O .env fica de fora: é o lugar dela, e
+ * o commit dele já é recusado.
+ * @param {string} rel
+ * @param {string | null} depois
+ * @returns {Bloqueio | null}
+ */
+export function conferirChaves(rel, depois) {
+  if (depois === null || /^\.env(?!\.example$)/.test(rel)) return null
+  if (/(^|\/)pnpm-lock\.yaml$|\.(png|jpe?g|webp|gif|ico|pdf|woff2?)$/.test(rel)) return null
+  const achadas = findSecretValues(depois)
+  if (achadas.length === 0) return null
+  return {
+    oQue: `${achadas.map(({ tipo, linha }) => `${tipo} na linha ${linha}`).join(', ')}.`,
+    porQue: 'quem lê o repositório usa a chave, e o git guarda o valor mesmo depois de apagado.',
+    faca: 'ponha no .env.development.local, leia por src/env.server.ts e, se já saiu daqui, gere outra.',
+  }
+}
+
+/**
  * @param {string} rel
  * @param {string | null} antes
  * @param {string | null} depois
@@ -338,6 +357,7 @@ export function avaliarArquivo({ travas, rel, antes, depois, skills, noHistorico
     conferirPlano(travas, rel, antes, depois) ??
     conferirContexto(travas, rel, skills) ??
     (antes === null ? conferirEstrutura(travas, rel) : null) ??
+    conferirChaves(rel, depois) ??
     conferirSegredos(rel, antes, depois)
   )
 }
