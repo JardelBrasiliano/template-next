@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { rotaDoArquivo } from '../scripts/atualizar-template.mjs'
 import { classificar, lerManifesto, MANIFESTO } from '../scripts/travas/manifesto.mjs'
 
 const RAIZ = process.cwd()
@@ -28,7 +29,13 @@ const FORA = new Set([
   'coverage',
   '.vitest',
 ])
-const { nome } = JSON.parse(readFileSync(join(RAIZ, '.projeto.json'), 'utf8')) as { nome: string }
+const { nome, template } = JSON.parse(readFileSync(join(RAIZ, '.projeto.json'), 'utf8')) as {
+  nome: string
+  template?: { versao: string }
+}
+// A versão do repositório muda a cada lançamento; a nova só precisa ser maior que ela.
+const ATUAL = template?.versao ?? '0.0.0'
+const NOVA = '99.0.0'
 // Depois do /configurar o repositório não é mais o template, e o cenário deixa de existir.
 const ehTemplate = /^\[.+\]$/.test(nome)
 
@@ -41,7 +48,7 @@ interface Saida {
 let pasta: string
 let modelo: string
 let produto: string
-let commitDaV1: string
+let commitDaAtual: string
 let commitDoProjeto: string
 
 const git = (cwd: string, ...args: string[]): string =>
@@ -62,6 +69,8 @@ const gravar = (base: string, rel: string, texto: string): void => {
   mkdirSync(dirname(join(base, rel)), { recursive: true })
   writeFileSync(join(base, rel), texto)
 }
+const PAGINA = 'src/app/(publico)/page.tsx'
+const PAGINA_NOVA = 'src/app/(publico)/(inicio)/page.tsx'
 const PRETTIER = join(RAIZ, 'node_modules/prettier/bin/prettier.cjs')
 const formatar = (cwd: string): void => {
   execFileSync(process.execPath, [PRETTIER, '--write', '--log-level', 'silent', '.'], { cwd })
@@ -83,6 +92,27 @@ function atualizar(cwd: string, ...args: string[]): Saida {
   }
 }
 
+describe('rotaDoArquivo', () => {
+  it.each([
+    ['src/app/page.tsx', '/'],
+    ['src/app/(publico)/page.tsx', '/'],
+    ['src/app/(app)/pedidos/[id]/page.tsx', '/pedidos/[parametro]'],
+    ['src/app/pedidos/[slug]/route.ts', '/pedidos/[parametro]'],
+    ['src/app/docs/[...partes]/page.tsx', '/docs/[...parametro]'],
+    ['src/app/docs/[[...partes]]/page.tsx', '/docs/[[...parametro]]'],
+    ['src/app/(.)foto/page.tsx', '/(.)foto'],
+    ['src/app/@lado/page.tsx', '/@lado'],
+  ])('%s atende %s', (rel, rota) => {
+    expect(rotaDoArquivo(rel)).toBe(rota)
+  })
+
+  it('ignora o que não é page nem route de src/app', () => {
+    expect(rotaDoArquivo('src/app/layout.tsx')).toBeNull()
+    expect(rotaDoArquivo('src/app/homepage.tsx')).toBeNull()
+    expect(rotaDoArquivo('src/features/inicio/page.tsx')).toBeNull()
+  })
+})
+
 describe.runIf(ehTemplate)('template:atualizar', () => {
   beforeAll(() => {
     pasta = mkdtempSync(join(tmpdir(), 'atualizar-'))
@@ -90,17 +120,24 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     cpSync(RAIZ, modelo, { recursive: true, filter: (origem) => !FORA.has(basename(origem)) })
     git(modelo, 'init', '-q', '-b', 'main')
     configurarGit(modelo)
-    commitar(modelo, 'v1')
-    git(modelo, 'tag', 'v1.0.0')
-    commitDaV1 = git(modelo, 'rev-parse', 'HEAD').trim()
+    commitar(modelo, 'versão atual')
+    git(modelo, 'tag', `v${ATUAL}`)
+    commitDaAtual = git(modelo, 'rev-parse', 'HEAD').trim()
 
-    // A 1.1.0 mexe num arquivo de cada caso.
+    // A versão nova mexe num arquivo de cada caso.
     appendFileSync(join(modelo, 'doc/tecnico/testes.md'), '\nLinha nova do template.\n')
     trocarTitulo(modelo, 'doc/tecnico/deploy.md', 'Deploy, versão nova')
     trocarTitulo(modelo, 'doc/tecnico/arquitetura.md', 'Arquitetura do template')
     gravar(modelo, 'scripts/novo-do-template.mjs', '// novo\n')
     appendFileSync(join(modelo, 'doc/tecnico/rls-e-permissoes.md'), '\nMudou no banco.\n')
-    appendFileSync(join(modelo, 'src/features/inicio/Inicio/index.tsx'), '\n// marca da 1.1.0\n')
+    appendFileSync(
+      join(modelo, 'src/features/inicio/Inicio/index.tsx'),
+      '\n// marca da versão nova\n',
+    )
+    appendFileSync(join(modelo, 'src/app/not-found.tsx'), '\n// marca da versão nova\n')
+    appendFileSync(join(modelo, 'PROGRESS.md'), '\n- Entrega do template.\n')
+    gravar(modelo, PAGINA_NOVA, ler(modelo, PAGINA))
+    rmSync(join(modelo, PAGINA))
     gravar(modelo, 'src/features/extra/Extra/index.tsx', 'export {}\n')
     gravar(modelo, 'doc/produto/novo.md', '# Do template\n')
     rmSync(join(modelo, 'doc/tecnico/react-query.md'))
@@ -122,15 +159,15 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
       'doc/template/CHANGELOG.md',
       ler(modelo, 'doc/template/CHANGELOG.md').replace(
         '## [Não lançado]',
-        '## [Não lançado]\n\n## [1.1.0] - 2026-12-25\n\n### Adicionado\n\n- Novidade da 1.1.',
+        `## [Não lançado]\n\n## [${NOVA}] - 2026-12-25\n\n### Adicionado\n\n- Novidade da versão nova.`,
       ),
     )
-    commitar(modelo, 'v1.1')
-    git(modelo, 'tag', 'v1.1.0')
+    commitar(modelo, 'versão nova')
+    git(modelo, 'tag', `v${NOVA}`)
 
-    // O projeto nasce da 1.0.0, sem o banco, e muda dois arquivos do template.
+    // O projeto nasce da versão atual, sem o banco, e muda dois arquivos do template.
     produto = join(pasta, 'produto')
-    git(pasta, 'clone', '-q', '--branch', 'v1.0.0', modelo, produto)
+    git(pasta, 'clone', '-q', '--branch', `v${ATUAL}`, modelo, produto)
     configurarGit(produto)
     git(produto, 'switch', '-q', '-c', 'main')
     execFileSync(
@@ -154,6 +191,7 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     formatar(produto)
     appendFileSync(join(produto, 'doc/tecnico/deploy.md'), '\nLinha do projeto.\n')
     trocarTitulo(produto, 'doc/tecnico/arquitetura.md', 'Arquitetura do projeto')
+    appendFileSync(join(produto, 'src/app/not-found.tsx'), '\n// do projeto\n')
     gravar(produto, 'doc/specs/003-antiga/spec.md', '---\nstatus: concluída\n---\n\n# Antiga\n')
     gravar(produto, 'doc/specs/003-antiga/plano.md', '# Plano 003\n')
     gravar(
@@ -209,34 +247,58 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     expect(ler(produto, 'doc/tecnico/deploy.md')).toContain('# Deploy, versão nova')
     expect(ler(produto, 'doc/tecnico/deploy.md')).toContain('Linha do projeto.')
     expect(ler(produto, 'doc/tecnico/arquitetura.md')).toContain('<<<<<<< projeto')
-    expect(ler(produto, 'doc/tecnico/arquitetura.md')).toContain('>>>>>>> template 1.1.0')
+    expect(ler(produto, 'doc/tecnico/arquitetura.md')).toContain(`>>>>>>> template ${NOVA}`)
     expect(existe(produto, 'scripts/novo-do-template.mjs')).toBe(true)
     expect(existe(produto, 'doc/tecnico/react-query.md')).toBe(false)
     expect(ler(produto, '.claude/travas/travas.json')).toContain('.novo-caminho')
     expect(texto).not.toMatch(/CONFLITO\s+\.claude\/travas\/travas\.json/)
     expect(texto).toMatch(/CONFLITO\s+doc\/tecnico\/arquitetura\.md/)
-    // Módulo desligado não volta; semente só nasce; o que é do projeto não muda.
+    // Módulo desligado não volta; o que é do projeto não muda.
     expect(existe(produto, 'doc/tecnico/rls-e-permissoes.md')).toBe(false)
-    expect(ler(produto, 'src/features/inicio/Inicio/index.tsx')).not.toContain('marca da 1.1.0')
+    expect(ler(produto, 'PROGRESS.md')).not.toContain('Entrega do template.')
+    // Semente intocada é trocada, com o nome do projeto; a que o projeto mudou fica, com aviso.
+    expect(ler(produto, 'src/features/inicio/Inicio/index.tsx')).toContain('marca da versão nova')
+    expect(ler(produto, 'src/features/inicio/Inicio/index.tsx')).not.toContain('[NOME_DO_PROJETO]')
+    expect(ler(produto, 'src/app/not-found.tsx')).toContain('// do projeto')
+    expect(ler(produto, 'src/app/not-found.tsx')).not.toContain('marca da versão nova')
+    expect(texto).toMatch(/mantido\s+src\/app\/not-found\.tsx/)
+    // A página que mudou de lugar não fica repetida.
+    expect(existe(produto, PAGINA)).toBe(false)
+    expect(existe(produto, PAGINA_NOVA)).toBe(true)
+    expect(texto).not.toContain('mesma rota')
     expect(existe(produto, 'src/features/extra/Extra/index.tsx')).toBe(true)
     expect(existe(produto, 'doc/produto/novo.md')).toBe(false)
     expect(ler(produto, 'package.json')).not.toContain('nova-lib')
     expect(texto).toContain('devDependencies.nova-lib: (nada) → 1.0.0')
-    expect(texto).toContain('Novidade da 1.1.')
+    expect(texto).toContain('Novidade da versão nova.')
     // A migração das specs é da 1.0.0, e o projeto já nasceu nela.
     expect(existe(produto, 'doc/specs/003-antiga/spec.md')).toBe(true)
     expect(existe(produto, 'doc/specs/003-antiga/plano.md')).toBe(true)
     expect(JSON.parse(ler(produto, '.projeto.json'))).toMatchObject({
       nome: 'meu-app',
-      template: { origem: modelo, versao: '1.1.0' },
+      template: { origem: modelo, versao: NOVA },
     })
 
-    commitar(produto, 'chore: atualiza o template para 1.1.0')
-    expect(atualizar(produto).texto).toContain('já está na versão 1.1.0')
+    commitar(produto, `chore: atualiza o template para ${NOVA}`)
+    expect(atualizar(produto).texto).toContain(`já está na versão ${NOVA}`)
+  }, 60_000)
+
+  it('acusa duas páginas para a mesma rota quando o projeto mudou a antiga', () => {
+    appendFileSync(join(produto, PAGINA), '\n// do projeto\n')
+    commitar(produto, 'feat: muda a página inicial')
+    const aviso = /CONFLITO\s+.*\(publico\)\/page\.tsx.*mesma rota, \/;/
+
+    expect(atualizar(produto, '--dry-run').texto).toMatch(aviso)
+
+    const { codigo, texto } = atualizar(produto)
+    expect(codigo).toBe(1)
+    expect(texto).toMatch(aviso)
+    expect(ler(produto, PAGINA)).toContain('// do projeto')
+    expect(existe(produto, PAGINA_NOVA)).toBe(true)
   }, 60_000)
 
   it('com --base de antes da versão, roda a migração das specs concluídas', () => {
-    const { texto } = atualizar(produto, `--base=${commitDaV1}`)
+    const { texto } = atualizar(produto, `--base=${commitDaAtual}`)
 
     expect(texto).toContain('migração')
     expect(existe(produto, 'doc/specs/concluidas/003-antiga/spec.md')).toBe(true)
@@ -246,11 +308,11 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
   it('a migração apaga só o plano das concluídas, e a simulação lista sem apagar', () => {
     const linha = /plano\.md de spec concluída sai do repositório \((.+)\)/
 
-    const simulado = atualizar(produto, `--base=${commitDaV1}`, '--dry-run').texto
+    const simulado = atualizar(produto, `--base=${commitDaAtual}`, '--dry-run').texto
     expect(linha.exec(simulado)?.[1]?.split(', ').sort()).toEqual(['002-movida', '003-antiga'])
     expect(git(produto, 'status', '--porcelain')).toBe('')
 
-    const { texto } = atualizar(produto, `--base=${commitDaV1}`)
+    const { texto } = atualizar(produto, `--base=${commitDaAtual}`)
     expect(linha.exec(texto)?.[1]?.split(', ').sort()).toEqual(['002-movida', '003-antiga'])
     expect(existe(produto, 'doc/specs/concluidas/002-movida/spec.md')).toBe(true)
     expect(existe(produto, 'doc/specs/concluidas/002-movida/plano.md')).toBe(false)

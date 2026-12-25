@@ -190,6 +190,36 @@ function diferencasDoPacote(base, novo, local) {
   return linhas
 }
 
+/**
+ * O endereço que um arquivo de src/app atende. Grupo `(x)` some, e o nome do parâmetro não conta: o
+ * Next recusa `[id]` e `[slug]` no mesmo lugar. `null` se o arquivo não é page nem route.
+ * @param {string} rel
+ */
+export function rotaDoArquivo(rel) {
+  const caminho = /^src\/app\/(.*\/)?(?:page|route)\.[jt]sx?$/.exec(rel)
+  if (!caminho) return null
+  const segmentos = (caminho[1] ?? '')
+    .split('/')
+    .filter((parte) => parte && !/^\([^.)][^)]*\)$/.test(parte))
+    .map((parte) => parte.replace(/[\w-]+(?=\]+$)/, 'parametro'))
+  return `/${segmentos.join('/')}`
+}
+
+/**
+ * As rotas atendidas por mais de um arquivo: o Next não compila assim.
+ * @param {Iterable<string>} arquivos
+ * @returns {[string, string[]][]}
+ */
+function rotasRepetidas(arquivos) {
+  /** @type {Map<string, string[]>} */
+  const porRota = new Map()
+  for (const rel of arquivos) {
+    const rota = rotaDoArquivo(rel)
+    if (rota) porRota.set(rota, [...(porRota.get(rota) ?? []), rel])
+  }
+  return [...porRota].filter(([, donos]) => donos.length > 1)
+}
+
 /** @param {string} spec caminho de uma spec.md */
 const concluida = (spec) =>
   existsSync(spec) &&
@@ -293,7 +323,10 @@ export async function atualizar({ raiz, repo, temp, origem, simular, base, desti
   /** @type {[string, string][]} */
   const linhas = []
   let conflitos = 0
+  // O que o projeto terá no fim. Na simulação o disco não muda, e a conferência das rotas usa isto.
+  const noFim = new Set(doProjeto.filter((rel) => ler(raiz, rel) !== null))
   const escrever = (/** @type {string} */ rel, /** @type {Buffer} */ conteudo) => {
+    noFim.add(rel)
     if (simular) return
     mkdirSync(dirname(join(raiz, rel)), { recursive: true })
     writeFileSync(join(raiz, rel), conteudo)
@@ -306,15 +339,17 @@ export async function atualizar({ raiz, repo, temp, origem, simular, base, desti
     const [antes, novo, local] = [ler(pastaBase, rel), ler(pastaNova, rel), ler(raiz, rel)]
     if (igual(novo, local) || igual(antes, novo)) continue
 
-    if (grupo === 'semente') {
-      if (antes === null && local === null && novo !== null) {
-        escrever(rel, novo)
-        linhas.push(['criado', rel])
-      }
+    // Semente em que o projeto mexeu, ou que ele apagou, fica como está. A intocada segue adiante e é
+    // trocada como arquivo do template: a versão velha poderia brigar com a nova, como duas páginas
+    // para a mesma rota.
+    if (grupo === 'semente' && !igual(local, antes)) {
+      if (local !== null && antes !== null)
+        linhas.push(['mantido', `${rel}: você mudou e o template também; ficou o seu`])
       continue
     }
     if (igual(local, antes)) {
       if (novo === null) {
+        noFim.delete(rel)
         if (!simular) rmSync(join(raiz, rel))
         linhas.push(['apagado', rel])
       } else {
@@ -354,6 +389,11 @@ export async function atualizar({ raiz, repo, temp, origem, simular, base, desti
       linhas.push(['migração', `${migracao.versao}: ${migracao.descricao} (${feitos.join(', ')})`])
   }
 
+  for (const [rota, donos] of rotasRepetidas(noFim)) {
+    conflitos += 1
+    linhas.push(['CONFLITO', `${donos.join(' e ')}: atendem a mesma rota, ${rota}; deixe só um`])
+  }
+
   const pacote = diferencasDoPacote(
     ler(pastaBase, 'package.json'),
     ler(pastaNova, 'package.json'),
@@ -379,7 +419,7 @@ export async function atualizar({ raiz, repo, temp, origem, simular, base, desti
   const secoes = novidades(changelog, base.versao, destino.versao)
   if (secoes.length > 0) console.log(`\nO que mudou (${CHANGELOG}):\n\n${secoes.join('\n\n')}`)
   console.log(
-    `\nPróximo passo: ${conflitos > 0 ? 'resolva os conflitos (procure <<<<<<<), ' : ''}rode pnpm install, ` +
+    `\nPróximo passo: ${conflitos > 0 ? 'resolva os conflitos (os de texto têm <<<<<<<), ' : ''}rode pnpm install, ` +
       `pnpm lint, pnpm typecheck e pnpm test, e faça o commit: ` +
       `chore: atualiza o template para ${destino.versao}`,
   )

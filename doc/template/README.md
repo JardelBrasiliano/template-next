@@ -3,7 +3,7 @@
 O projeto guarda em `.projeto.json` de onde veio o template e em que versão nasceu:
 
 ```json
-"template": { "origem": "dono/repo", "versao": "1.0.0" }
+"template": { "origem": "dono/repo", "versao": "1.0.1" }
 ```
 
 ## Atualizar o projeto
@@ -21,7 +21,7 @@ Cada arquivo segue o grupo dele em `manifesto.json`:
 | Grupo | Na atualização |
 | --- | --- |
 | `template` | Não mudou no projeto: troca pelo novo. Mudou nos dois: merge de 3 vias, com marcador se conflitar |
-| `semente` | Só é criado se for novo no template. O que o projeto já tem não muda |
+| `semente` | Não mudou no projeto: troca pelo novo, ou apaga se o template apagou. Mudou no projeto: fica o seu, e o relatório avisa |
 | `relatorio` | A diferença é listada para aplicar à mão (`package.json`, lockfile) |
 | `projeto` | Nada muda. Vale também para o que não tem regra |
 
@@ -33,6 +33,10 @@ template.
 O atualizador baixa a versão nova e roda o código **dela**, para valerem as migrações que vieram
 depois. Módulo desligado no projeto não volta: as duas versões passam antes pelo `configurar.mjs`
 com o nome e os módulos do projeto.
+
+No fim, o atualizador procura duas páginas para a mesma rota em `src/app`, porque o Next não compila
+assim. Acontece quando o template muda de lugar uma página que você alterou. O relatório mostra
+`CONFLITO` com os dois arquivos: junte o que interessa num só e apague o outro.
 
 ## Push
 
