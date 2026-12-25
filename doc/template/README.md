@@ -3,7 +3,7 @@
 O projeto guarda em `.projeto.json` de onde veio o template e em que versão nasceu:
 
 ```json
-"template": { "origem": "dono/repo", "versao": "1.0.1" }
+"template": { "origem": "dono/repo", "versao": "1.0.2" }
 ```
 
 ## Atualizar o projeto

@@ -234,6 +234,12 @@ function trocarNome(nome) {
   pacote.name = nome
   gravar('package.json', `${JSON.stringify(pacote, null, 2)}\n`, 'nome do projeto')
 
+  // O README do template leva o nome dele no título, e não o marcador: é a página pública no GitHub.
+  if (existsSync(caminho('README.md'))) {
+    const titulo = new RegExp(`^# ${NOME_DO_TEMPLATE}$`, 'm')
+    gravar('README.md', ler('README.md').replace(titulo, `# ${nome}`), 'nome do projeto')
+  }
+
   const banco = 'supabase/config.jsonc'
   if (existsSync(caminho(banco))) {
     gravar(banco, ler(banco).replace(`"${NOME_DO_TEMPLATE}"`, `"${nome}"`), 'nome do projeto')

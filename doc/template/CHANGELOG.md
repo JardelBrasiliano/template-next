@@ -12,6 +12,17 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 ## [Não lançado]
 
+## [1.0.2] - 2026-12-25
+
+### Corrigido
+
+- A `LICENSE` leva o titular do template, no lugar de `[ANO] [NOME]`. No projeto novo, o `/configurar`
+  acrescenta o titular do projeto e mantém a linha do template, como a MIT exige.
+- O `README.md` leva o nome do template no título, e o `configurar.mjs` o troca pelo nome do projeto. O
+  comando de criação cita o repositório certo, e o Node mínimo é o do `package.json` (22.12).
+- Desligar o módulo de banco não apaga mais do `README.md` a linha que pede Node, pnpm, `gh` e Claude Code.
+- O `README.md` dizia que o projeto não recebe atualizações, e agora aponta o `pnpm template:atualizar`.
+
 ## [1.0.1] - 2026-12-25
 
 ### Corrigido
