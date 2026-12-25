@@ -64,7 +64,7 @@ linha da tabela.
 | Símbolo exportado criado ou alterado | `tsdoc` |
 | Decisão ou regra técnica | `adr` |
 | Tabela, coluna ou policy | `nova-migration` <!-- linha:supabase --> |
-| Antes do PR | `auditar` |
+| Antes do PR | `auditar`; da `dev` para a `main`, `auditar producao` |
 
 ## Antes de terminar
 

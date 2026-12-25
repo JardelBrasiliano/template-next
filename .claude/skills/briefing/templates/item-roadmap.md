@@ -1,6 +1,6 @@
 ---
 status: adiada
-kpi: [qual KPI move]
+ajuda: [o que melhora no objetivo de produto.md]
 ---
 
 # NN. [Funcionalidade]

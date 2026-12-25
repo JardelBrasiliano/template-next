@@ -5,9 +5,14 @@
 //   node .claude/skills/ajustes/scripts/ajustes.mjs NNN --feita R    marca a rodada como feita
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { basename, dirname } from 'node:path'
 
-import { acharSpec, corpoDaSpec, regrasCitadas } from '../../implementar/scripts/specs.mjs'
+import {
+  acharSpec,
+  CONCLUIDAS,
+  corpoDaSpec,
+  regrasCitadas,
+} from '../../implementar/scripts/specs.mjs'
 
 const MODELO = 'doc/specs/_modelo/ajustes.md'
 const PASTAS = ['src', 'tests']
@@ -34,7 +39,11 @@ const git = (...args) => {
 
 const [numero, acao, alvo] = process.argv.slice(2)
 if (!/^\d{3}$/.test(numero ?? '')) sair('Uso: ajustes.mjs NNN [nova | pacote R | --feita R]')
-const spec = acharSpec(numero) ?? sair(`A spec ${numero} não existe.`)
+const spec =
+  acharSpec(numero) ??
+  sair(
+    `A spec ${numero} não está em doc/specs/. A técnica sai ao concluir: descreva a mudança com /spec.`,
+  )
 const arquivo = `${dirname(spec.spec)}/ajustes.md`
 const texto = existsSync(arquivo) ? readFileSync(arquivo, 'utf8') : ''
 
@@ -66,12 +75,22 @@ function problemasDa(rodada) {
   return problemas
 }
 
-/** Arquivos que a spec mudou desde o commit anterior ao plano (ou à spec, sem plano). */
+/**
+ * Arquivos que a spec mudou, do commit anterior ao plano (ou à spec, sem plano) até ela ser concluída.
+ * O plano sai ao concluir, então quem diz onde ele nasceu é o histórico.
+ * Para o git, mudar de pasta é criar o arquivo de novo: a origem se procura nas duas pastas, e a entrada
+ * em concluidas/ marca o fim.
+ */
 function arquivosDaSpec() {
-  const origem = existsSync(spec.plano) ? spec.plano : spec.spec
-  const primeiro = git('log', '--diff-filter=A', '--format=%H', '--', origem).split('\n').pop()
+  const nome = basename(spec.pasta)
+  const criado = (...caminhos) =>
+    git('log', '--full-history', '--diff-filter=A', '--format=%H', '--', ...caminhos).split('\n')
+  const nasceu = (arquivoDela) =>
+    criado(`doc/specs/${nome}/${arquivoDela}`, `${CONCLUIDAS}/${nome}/${arquivoDela}`).pop()
+  const primeiro = nasceu('plano.md') || nasceu('spec.md')
   if (!primeiro) return []
-  return git('diff', '--name-only', `${primeiro}~1`, 'HEAD', '--', ...PASTAS)
+  const concluida = spec.pasta.startsWith(CONCLUIDAS) && criado(spec.spec)[0]
+  return git('diff', '--name-only', `${primeiro}~1`, concluida || 'HEAD', '--', ...PASTAS)
     .split('\n')
     .filter(Boolean)
 }

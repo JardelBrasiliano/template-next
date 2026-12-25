@@ -3,5 +3,10 @@
   "supabase": true,
   "responsivo": true,
   "adrRigido": true,
-  "e2e": false
+  "e2e": false,
+  "analytics": false,
+  "template": {
+    "origem": "JardelBrasiliano/template-next",
+    "versao": "1.0.0"
+  }
 }

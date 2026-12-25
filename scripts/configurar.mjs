@@ -5,8 +5,12 @@
 //
 // Cada módulo declara em modules/<nome>/module.json o que é dele. Em arquivos de texto, o trecho do
 // módulo fica entre um comentário com `modulo:<nome>` e outro com `/modulo:<nome>`, e uma linha só
-// (linha de tabela) leva `linha:<nome>` no fim. Desligar apaga arquivos e trechos. Religar só é
-// possível no módulo com "religavel": true.
+// (linha de tabela) leva `linha:<nome>` no fim. Desligar apaga arquivos e trechos.
+//
+// Religar só é possível no módulo com "religavel": true, que guarda tudo na pasta dele:
+//   files/      o que entra ao ligar, por cima do que houver no mesmo caminho
+//   encaixes/   a versão vazia do arquivo que o app importa sempre; volta ao desligar
+//   "trechos"   linhas que entram no fim de um arquivo comum, como o .env.example
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -127,6 +131,27 @@ function lerOpcoes(modulos) {
   return opcoes
 }
 
+/** Copia uma pasta do módulo religável para a raiz do projeto. */
+function copiarDoModulo(nome, pasta) {
+  const origem = `modules/${nome}/${pasta}`
+  if (!existsSync(caminho(origem))) return
+  for (const item of readdirSync(caminho(origem), { recursive: true, withFileTypes: true })) {
+    if (!item.isFile()) continue
+    const inteiro = join(item.parentPath, item.name)
+    const rel = relative(caminho(origem), inteiro).split(sep).join('/')
+    mudancas.push(`${existsSync(caminho(rel)) ? 'altera ' : 'cria   '} ${rel}`)
+  }
+  if (!simular) cpSync(caminho(origem), RAIZ, { recursive: true })
+}
+
+function porTrechos(nome, modulo) {
+  for (const [rel, linhas] of Object.entries(modulo.trechos ?? {})) {
+    const texto = tirarTrechos(ler(rel), nome, rel).trimEnd()
+    const trecho = [`# modulo:${nome}`, ...linhas, `# /modulo:${nome}`].join('\n')
+    gravar(rel, `${texto}\n\n${trecho}\n`, `com ${nome}`)
+  }
+}
+
 function desligar(nome, modulo) {
   for (const rel of modulo.files) apagar(rel)
   for (const skill of modulo.skills) apagar(`.claude/skills/${skill}`)
@@ -157,17 +182,41 @@ function desligar(nome, modulo) {
   }
 
   // O módulo religável guarda os arquivos dele para uma próxima vez.
-  if (modulo.religavel) return
+  if (modulo.religavel) {
+    copiarDoModulo(nome, 'encaixes')
+    for (const rel of Object.keys(modulo.trechos ?? {}))
+      gravar(rel, tirarTrechos(ler(rel), nome, rel), `sem ${nome}`)
+    return
+  }
   apagar(`modules/${nome}`)
+  tirarDoManifesto(nome, modulo)
   for (const rel of listarTextos()) {
     if (existsSync(caminho(rel))) gravar(rel, tirarTrechos(ler(rel), nome, rel), `sem ${nome}`)
   }
 }
 
+// O manifesto da atualização do template não cita arquivo de módulo que saiu. Tira a linha da regra,
+// sem reformatar o resto.
+function tirarDoManifesto(nome, modulo) {
+  const manifesto = 'doc/template/manifesto.json'
+  if (!existsSync(caminho(manifesto))) return
+  const doModulo = (padrao) =>
+    modulo.files.some((arquivo) => padrao === arquivo || padrao.startsWith(`${arquivo}/`))
+  const texto = ler(manifesto)
+    .split('\n')
+    .filter((linha) => {
+      const padrao = /^\s*\["[a-z]+",\s*"([^"]+)"\],?\s*$/.exec(linha)?.[1]
+      return !padrao || !doModulo(padrao)
+    })
+    .join('\n')
+    .replace(/,(\s*\n\s*\])/, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+  gravar(manifesto, texto, `sem ${nome}`)
+}
+
 function ligar(nome, modulo) {
-  const origem = caminho(`modules/${nome}/files`)
-  for (const rel of modulo.files) mudancas.push(`cria    ${rel}`)
-  if (!simular) cpSync(origem, RAIZ, { recursive: true })
+  copiarDoModulo(nome, 'files')
+  porTrechos(nome, modulo)
 
   const pacote = lerJson('package.json')
   for (const grupo of ['devDependencies', 'scripts']) {
@@ -214,14 +263,16 @@ const modulos = Object.fromEntries(
     .filter((nome) => statSync(caminho(`modules/${nome}`)).isDirectory())
     .map((nome) => [nome, lerJson(`modules/${nome}/module.json`)]),
 )
-const opcoes = lerOpcoes({ supabase: true, responsivo: true, 'adr-rigido': true, e2e: true })
 const projeto = lerJson('.projeto.json')
-const chaves = {
-  supabase: 'supabase',
-  responsivo: 'responsivo',
-  'adr-rigido': 'adrRigido',
-  e2e: 'e2e',
-}
+// Nome do módulo → chave no .projeto.json. O módulo removido só existe no .projeto.json, e o novo, que
+// chegou por `pnpm template:atualizar`, só em modules/.
+const chaves = Object.fromEntries([
+  ...Object.entries(projeto)
+    .filter(([, valor]) => typeof valor === 'boolean')
+    .map(([chave]) => [chave.replace(/[A-Z]/g, (letra) => `-${letra.toLowerCase()}`), chave]),
+  ...Object.entries(modulos).map(([nome, { chave }]) => [nome, chave]),
+])
+const opcoes = lerOpcoes(chaves)
 
 if (Object.keys(opcoes).length === 0)
   falhar('nada a fazer. Exemplo: --nome=meu-app --supabase=false')
@@ -235,7 +286,7 @@ for (const nome of Object.keys(chaves)) {
 
 for (const [nome, chave] of Object.entries(chaves)) {
   const pedido = opcoes[nome]
-  if (pedido === undefined || pedido === projeto[chave]) continue
+  if (pedido === undefined || pedido === Boolean(projeto[chave])) continue
   if (pedido) ligar(nome, modulos[nome])
   else {
     desligar(nome, modulos[nome])
@@ -256,7 +307,9 @@ if (mudancas.length > 0 && existsSync(caminho(adrs))) {
   const numeros = readdirSync(caminho(adrs)).map((arquivo) => Number.parseInt(arquivo, 10) || 0)
   const numero = String(Math.max(0, ...numeros) + 1).padStart(4, '0')
   const ligados = Object.entries(chaves).filter(([, chave]) => projeto[chave])
-  const lista = ligados.map(([nome]) => `\`${nome}\``).join(', ') || 'nenhum'
+  const citar = (nomes) => nomes.map((nome) => `\`${nome}\``).join(', ') || 'nenhum'
+  const lista = citar(ligados.map(([nome]) => nome))
+  const religaveis = citar(Object.keys(modulos).filter((nome) => modulos[nome].religavel))
   gravar(
     `${adrs}/${numero}-modulos-do-projeto.md`,
     `# ${numero}. Define os módulos do projeto
@@ -274,8 +327,8 @@ Módulos ligados: ${lista}. O estado fica em \`.projeto.json\`.
 
 ## Consequências
 
-Os arquivos, a documentação e as dependências dos outros módulos saíram do repositório. Só o \`e2e\`
-pode ser ligado depois.
+Os arquivos, a documentação e as dependências dos outros módulos saíram do repositório. Podem ser
+ligados depois: ${religaveis}.
 
 ## Alternativas descartadas
 

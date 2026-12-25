@@ -4,6 +4,8 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { ehTemplate, PROJETO } from './regras.mjs'
+
 const VALIDADE_DA_SKILL = 2 * 60 * 60 * 1000
 
 /**
@@ -11,9 +13,16 @@ const VALIDADE_DA_SKILL = 2 * 60 * 60 * 1000
  * @typedef {{ status: string, caminho: string }} Alterado
  */
 
-/** @param {string} raiz */
+/**
+ * Lê `.claude/travas/travas.json` e acrescenta `template`: verdadeiro enquanto o repositório é o
+ * template, antes do /configurar.
+ * @param {string} raiz
+ */
 export function lerTravas(raiz) {
-  return JSON.parse(readFileSync(join(raiz, '.claude/travas/travas.json'), 'utf8'))
+  const travas = JSON.parse(readFileSync(join(raiz, '.claude/travas/travas.json'), 'utf8'))
+  const projeto = join(raiz, PROJETO)
+  travas.template = existsSync(projeto) && ehTemplate(readFileSync(projeto, 'utf8'))
+  return travas
 }
 
 /** @param {Bloqueio} bloqueio */

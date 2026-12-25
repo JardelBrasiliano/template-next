@@ -11,8 +11,8 @@ Leia só a coluna "Documento" das categorias presentes no diff (todos em `doc/te
 | `src/env*.ts`, `*.server.ts`, `route.ts` | `arquitetura.md` | `server-only`; entrada validada; nenhum segredo na resposta nem no log |
 | `*.test.ts(x)`, `tests/**` | `testes.md` | o teste falharia sem o código; nada de asserção sobre lista vazia |
 | `supabase/**` | `modelagem-dados.md`, `rls-e-permissoes.md` | policy por operação; `grant` por coluna; índice na chave estrangeira; pgTAP; tipos regerados <!-- linha:supabase --> |
-| `doc/tecnico/**` | `doc/README.md` | ADR junto; a regra nova não contradiz outra |
-| `package.json` | `tecnologia.md` | ADR para dependência nova |
+| `doc/tecnico/**` | `doc/README.md` | ADR junto (no template, entrada no `doc/template/CHANGELOG.md`); a regra nova não contradiz outra |
+| `package.json` | `tecnologia.md` | ADR para dependência nova (no template, entrada no `doc/template/CHANGELOG.md`) |
 
 Em toda categoria:
 

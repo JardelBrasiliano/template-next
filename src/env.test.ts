@@ -2,11 +2,11 @@ import * as v from 'valibot'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { isSecretPublicName } from '../scripts/travas/segredos.mjs'
-import { clientEnvSchema, getClientEnv, parseEnv } from './env'
+import { clientEnvSchema, getClientEnv, parseEnv, siteEnvSchema } from './env'
 
 describe('clientEnvSchema', () => {
   it('só tem variável NEXT_PUBLIC_ e nenhuma com nome de segredo', () => {
-    const names = Object.keys(clientEnvSchema.entries)
+    const names = [...Object.keys(clientEnvSchema.entries), ...Object.keys(siteEnvSchema.entries)]
 
     expect(names.every((name) => name.startsWith('NEXT_PUBLIC_'))).toBe(true)
     expect(names.filter(isSecretPublicName)).toEqual([])

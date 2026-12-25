@@ -1,11 +1,96 @@
 // As regras das travas, sem tocar em disco nem em git. Os hooks e os scripts check-* usam estas
 // mesmas funções, então a regra é uma só nas três camadas.
-import { findSecretPublicNames } from './segredos.mjs'
+import { findSecretPublicNames, findSecretValues } from './segredos.mjs'
 
 /** @typedef {import('./nucleo.mjs').Bloqueio} Bloqueio */
 
 const ADR = /\/(?!0000-)\d{4}-[^/]+\.md$/
 const ehTeste = (/** @type {string} */ rel) => /\.(test|spec)\.[a-z]+$/.test(rel)
+
+/** Estado do projeto: nome e módulos ligados. */
+export const PROJETO = '.projeto.json'
+/** Histórico de versões do template. No template, é o registro que faz o papel da ADR. */
+export const CHANGELOG = 'doc/template/CHANGELOG.md'
+
+/**
+ * O repositório ainda é o template: o nome em `.projeto.json` continua um marcador entre colchetes.
+ * Não compara com o texto do marcador porque o /configurar o troca em todo arquivo de texto.
+ * @param {string | null} textoProjeto
+ */
+export function ehTemplate(textoProjeto) {
+  try {
+    return /^\[.+\]$/.test(String(JSON.parse(textoProjeto ?? '').nome ?? ''))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A versão do template em que o projeto está, de `.projeto.json`. `null` quando não há.
+ * @param {string | null} textoProjeto
+ * @returns {string | null}
+ */
+export function versaoDoTemplate(textoProjeto) {
+  try {
+    const versao = JSON.parse(textoProjeto ?? '').template?.versao
+    return typeof versao === 'string' ? versao : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Endereço de repositório comparável: sem protocolo, usuário, `.git` e barra final, em minúsculas.
+ * `dono/repo` vira `github.com/dono/repo`. Caminho local fica como está.
+ * @param {string} endereco
+ */
+export function enderecoGit(endereco) {
+  const limpo = endereco
+    .trim()
+    .replace(/^[a-z+]+:\/\//i, '')
+    .replace(/^[^@/]+@/, '')
+    .replace(/^([^/:]+):(?!\/)/, '$1/')
+    .replace(/\/+$/, '')
+    .replace(/\.git$/i, '')
+  if (/^[\w.-]+\/[\w.-]+$/.test(limpo)) return `github.com/${limpo}`.toLowerCase()
+  return limpo.startsWith('/') || limpo.startsWith('.') ? limpo : limpo.toLowerCase()
+}
+
+/**
+ * Onde uma decisão técnica fica registrada: ADR nova no produto, entrada no CHANGELOG no template.
+ * No produto, o commit que atualiza o template (muda a versão em `.projeto.json`) já tem registro:
+ * o CHANGELOG do template.
+ * @param {any} travas
+ * @param {import('./nucleo.mjs').Comparacao} comparacao
+ */
+export function registroDaDecisao(travas, { alterados, antes, depois }) {
+  if (travas.template) {
+    return {
+      tem: alterados.some(({ status, caminho }) => status !== 'D' && caminho === CHANGELOG),
+      falta: `entrada em ${CHANGELOG}`,
+      faca: `escreva o porquê em "Não lançado", no ${CHANGELOG}, no mesmo commit.`,
+    }
+  }
+  const atualizou =
+    alterados.some(({ caminho }) => caminho === PROJETO) &&
+    versaoDoTemplate(antes(PROJETO)) !== versaoDoTemplate(depois(PROJETO))
+  return {
+    tem:
+      atualizou ||
+      alterados.some(({ status, caminho }) => status === 'A' && ehAdr(travas, caminho)),
+    falta: 'ADR nova',
+    faca: '/adr <decisão>, e faça o commit dos dois juntos.',
+  }
+}
+
+/** @returns {Bloqueio} */
+export function bloqueioAdrNoTemplate() {
+  return {
+    oQue: 'criar ADR no template.',
+    porQue: 'ADR é decisão do produto; o projeto novo nasce só com o modelo.',
+    faca: `registre a decisão do template em "Não lançado", no ${CHANGELOG}.`,
+  }
+}
 
 /**
  * @param {any} travas
@@ -23,6 +108,33 @@ export function statusAdr(texto) {
 /** @param {string} texto */
 export function statusSpec(texto) {
   return /^---\n[\s\S]*?^status:\s*(.+?)\s*$[\s\S]*?^---$/m.exec(texto)?.[1] ?? ''
+}
+
+/** O que a spec técnica escreve em cada seção. Só "Comportamento" aceita texto depois da frase. */
+const NADA_MUDA = /** @type {const} */ ([
+  ['Comportamento', /^Nada muda para a pessoa(\.|$)/],
+  ['Regras de negócio', /^Nenhuma\.?$/],
+  ['Dados', /^Nenhum\.?$/],
+  ['Telas de referência', /^Nenhuma tela\.?$/],
+])
+
+/**
+ * Spec técnica: declara que não muda comportamento, regra, dado, permissão nem tela. Ela sai do
+ * repositório ao concluir. Seção que falta ou diz outra coisa faz a spec ficar: o erro barato é guardar.
+ * @param {string} texto
+ */
+export function specTecnica(texto) {
+  const secoes = new Map(
+    texto
+      .normalize('NFC')
+      .split(/^## /m)
+      .slice(1)
+      .map((secao) => {
+        const [titulo = '', ...linhas] = secao.split('\n')
+        return [titulo.trim(), linhas.join('\n').trim()]
+      }),
+  )
+  return NADA_MUDA.every(([titulo, frase]) => frase.test(secoes.get(titulo) ?? ''))
 }
 
 /**
@@ -83,7 +195,7 @@ export function conferirProduto(travas, rel, skills) {
   if (skills.some((skill) => travas.produto.skills.includes(skill))) return null
   return {
     oQue: `mudar ${rel} à mão.`,
-    porQue: 'objetivo, KPI e escopo mudam com discussão e registro em decisoes.md.',
+    porQue: 'objetivo, regra e escopo mudam com discussão e registro em decisoes.md.',
     faca: '/briefing <ideia>.',
   }
 }
@@ -163,6 +275,25 @@ export function conferirEstrutura(travas, rel) {
 }
 
 /**
+ * Chave secreta colada em qualquer arquivo, inclusive doc e teste. O .env fica de fora: é o lugar dela, e
+ * o commit dele já é recusado.
+ * @param {string} rel
+ * @param {string | null} depois
+ * @returns {Bloqueio | null}
+ */
+export function conferirChaves(rel, depois) {
+  if (depois === null || /^\.env(?!\.example$)/.test(rel)) return null
+  if (/(^|\/)pnpm-lock\.yaml$|\.(png|jpe?g|webp|gif|ico|pdf|woff2?)$/.test(rel)) return null
+  const achadas = findSecretValues(depois)
+  if (achadas.length === 0) return null
+  return {
+    oQue: `${achadas.map(({ tipo, linha }) => `${tipo} na linha ${linha}`).join(', ')}.`,
+    porQue: 'quem lê o repositório usa a chave, e o git guarda o valor mesmo depois de apagado.',
+    faca: 'ponha no .env.development.local, leia por src/env.server.ts e, se já saiu daqui, gere outra.',
+  }
+}
+
+/**
  * @param {string} rel
  * @param {string | null} antes
  * @param {string | null} depois
@@ -215,7 +346,8 @@ export function conferirSegredos(rel, antes, depois) {
  * @returns {Bloqueio | null}
  */
 export function conferirPlano(travas, rel, antes, depois) {
-  if (depois === null || !/^doc\/specs\/\d{3}-[^/]+\/plano\.md$/.test(rel)) return null
+  if (depois === null || !/^doc\/specs\/(concluidas\/)?\d{3}-[^/]+\/plano\.md$/.test(rel))
+    return null
   const limite = travas.orcamento.planoCaracteres
   if (depois.length <= limite || (antes !== null && depois.length <= antes.length)) return null
   return {
@@ -236,7 +368,9 @@ export function conferirPlano(travas, rel, antes, depois) {
 export function avaliarArquivo({ travas, rel, antes, depois, skills, noHistorico }) {
   if (travas.banco && noHistorico && rel.startsWith(travas.banco.historico))
     return bloqueioHistorico(rel)
-  if (ehAdr(travas, rel)) {
+  // No template não há ADR para proteger: só criar uma é recusado.
+  if (ehAdr(travas, rel) && travas.template && antes === null) return bloqueioAdrNoTemplate()
+  if (ehAdr(travas, rel) && !travas.template) {
     const bloqueio = conferirAdr(antes, depois)
     if (bloqueio) return bloqueio
   }
@@ -250,6 +384,7 @@ export function avaliarArquivo({ travas, rel, antes, depois, skills, noHistorico
     conferirPlano(travas, rel, antes, depois) ??
     conferirContexto(travas, rel, skills) ??
     (antes === null ? conferirEstrutura(travas, rel) : null) ??
+    conferirChaves(rel, depois) ??
     conferirSegredos(rel, antes, depois)
   )
 }

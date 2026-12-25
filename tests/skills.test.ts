@@ -37,6 +37,13 @@ describe.each(skills)('skill $nome', ({ nome, pasta }) => {
     expect(campo(texto, 'model')).toMatch(/^(opus|sonnet|haiku|inherit|)$/)
   })
 
+  // Sem `agent`, o fork abre o general-purpose, que começa com todas as ferramentas no contexto.
+  it('em fork, escolhe um agente do projeto', () => {
+    if (campo(texto, 'context') !== 'fork') return
+    const nomes = agentes.map((arquivo) => campo(readFileSync(arquivo, 'utf8'), 'name'))
+    expect(nomes).toContain(campo(texto, 'agent'))
+  })
+
   it('só cita arquivo que existe', () => {
     const faltando = markdowns(pasta)
       .flatMap((arquivo) => citados(readFileSync(arquivo, 'utf8'), pasta))

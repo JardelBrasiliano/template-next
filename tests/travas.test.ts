@@ -7,6 +7,10 @@ import type { Repo, Saida } from './apoio'
 import { criarRepo } from './apoio'
 
 const ADR = '# 0001. Usa X\n\n- Status: Aceita\n- Data: 2026-01-01\n\n## Decisão\n\nUsar X.\n'
+// O nome ainda é um marcador, então o repositório é o template. Não é o marcador real: o /configurar
+// o troca em todo arquivo de texto, este incluído.
+const PROJETO_TEMPLATE = '{"nome":"[MARCADOR]"}\n'
+const CHANGELOG = 'doc/template/CHANGELOG.md'
 const SPEC = (status: string, texto = 'a', historico = ''): string =>
   `---\nnumero: 001\nstatus: ${status}\n---\n\n# Spec ${texto}\n\n## Histórico\n\n- 2026-01-01: criada.\n${historico}`
 
@@ -58,6 +62,41 @@ describe('checks do pre-commit e do CI', () => {
     repo.gravar('doc/tecnico/adr/0002-y.md', ADR)
     expect(conferir('check-adr').codigo).toBe(0)
   })
+
+  it('check-adr no template: doc técnico muda com o CHANGELOG, e ADR nova é recusada', () => {
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('doc/tecnico/testes.md', 'outra regra\n')
+    expect(conferir('check-adr').erro).toContain(`sem entrada em ${CHANGELOG}`)
+
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar(CHANGELOG, '# Changelog\n\n## [Não lançado]\n\n- outra regra\n')
+    expect(conferir('check-adr').codigo).toBe(0)
+
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar('doc/tecnico/adr/0002-y.md', ADR)
+    expect(conferir('check-adr').erro).toContain('criar ADR no template')
+
+    // Depois do /configurar o nome é do produto, e a ADR volta a ser o registro.
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar('.projeto.json', '{"nome":"meu-app"}\n')
+    expect(conferir('check-adr').codigo).toBe(0)
+  })
+
+  it('check-adr no projeto: a atualização do template já tem registro, o CHANGELOG dele', () => {
+    const projeto = (versao: string): string =>
+      `{"nome":"meu-app","template":{"origem":"dono/modelo","versao":"${versao}"}}\n`
+    repo.gravar('.projeto.json', projeto('1.0.0'))
+    repo.commit('projeto')
+    repo.git('switch', '-q', '-c', 'chore/atualiza')
+    repo.gravar('doc/tecnico/testes.md', 'regra que veio do template\n')
+    repo.gravar('.projeto.json', projeto('1.1.0'))
+    repo.git('add', '-A')
+    expect(repo.node('scripts/travas/check-adr.mjs').codigo).toBe(0)
+
+    repo.gravar('.projeto.json', projeto('1.0.0'))
+    repo.git('add', '-A')
+    expect(repo.node('scripts/travas/check-adr.mjs').erro).toContain('sem ADR nova')
+  })
   // /modulo:adr-rigido
 
   it('check-adr-imutavel: ADR aceita não muda nem some', () => {
@@ -68,6 +107,46 @@ describe('checks do pre-commit e do CI', () => {
     repo.git('reset', '-q', '--hard', 'main')
     rmSync(join(repo.pasta, adr))
     expect(conferir('check-adr-imutavel').codigo).toBe(1)
+
+    // No template não há ADR a proteger.
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    rmSync(join(repo.pasta, adr))
+    expect(conferir('check-adr-imutavel').codigo).toBe(0)
+  })
+
+  it('check-manifesto: no template, arquivo novo precisa de regra no manifesto', () => {
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('solto.txt', 'x')
+    expect(conferir('check-manifesto').erro).toContain('solto.txt')
+
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('scripts/novo.mjs', 'export {}\n')
+    expect(conferir('check-manifesto').codigo).toBe(0)
+
+    // No projeto, o manifesto é só do atualizador.
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('solto.txt', 'x')
+    expect(conferir('check-manifesto').codigo).toBe(0)
+  })
+
+  it('pre-push: o projeto não manda código para o repositório do template', () => {
+    const push = (endereco: string): number | null =>
+      repo.node('scripts/travas/pre-push.mjs', ['origin', endereco]).codigo
+    repo.gravar(
+      '.projeto.json',
+      '{"nome":"meu-app","template":{"origem":"Dono/Modelo","versao":"1.0.0"}}\n',
+    )
+    expect(push('git@github.com:dono/modelo.git')).toBe(1)
+    expect(push('https://github.com/Dono/Modelo')).toBe(1)
+    expect(
+      repo.node('scripts/travas/pre-push.mjs', ['origin', 'git@github.com:dono/modelo.git']).erro,
+    ).toContain('repositório do template')
+    expect(push('git@github.com:dono/meu-app.git')).toBe(0)
+
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    expect(push('git@github.com:dono/modelo.git')).toBe(0)
   })
 
   it('check-produto: mudança no produto exige linha nova em decisoes.md', () => {
@@ -96,6 +175,64 @@ describe('checks do pre-commit e do CI', () => {
     expect(conferir('check-specs').codigo).toBe(0)
   })
 
+  it('check-specs: spec que vai para concluidas/ é conferida no lugar novo', () => {
+    const pasta = join(repo.pasta, 'doc/specs/001-a')
+    const destino = 'doc/specs/concluidas/001-a/spec.md'
+    rmSync(pasta, { recursive: true })
+    repo.gravar(destino, SPEC('concluída'))
+    expect(conferir('check-specs').codigo).toBe(0)
+
+    repo.git('reset', '-q', '--hard', 'main')
+    rmSync(pasta, { recursive: true })
+    repo.gravar(destino, SPEC('concluída', 'b'))
+    expect(conferir('check-specs').erro).toContain('/spec reabrir 001')
+
+    repo.git('reset', '-q', '--hard', 'main')
+    rmSync(pasta, { recursive: true })
+    expect(conferir('check-specs').erro).toContain('/spec reabrir 001')
+  })
+
+  it('check-specs: só a spec técnica pode ser apagada', () => {
+    const pasta = 'doc/specs/002-b'
+    const tecnica = `${SPEC('aprovada')}
+## Comportamento
+
+Nada muda para a pessoa. O cálculo sai da tela.
+
+## Regras de negócio
+
+Nenhuma
+
+## Dados
+
+Nenhum.
+
+## Telas de referência
+
+Nenhuma tela.
+`
+    const apagar = (texto: string): Saida => {
+      repo.git('switch', '-q', 'main')
+      repo.gravar(`${pasta}/spec.md`, texto)
+      repo.commit('spec 002')
+      repo.git('switch', '-q', '-C', 'feat/x')
+      rmSync(join(repo.pasta, pasta), { recursive: true })
+      return conferir('check-specs')
+    }
+
+    expect(apagar(tecnica).codigo).toBe(0)
+    for (const [frase, outra] of [
+      ['Nada muda para a pessoa.', 'Nada muda para a pessoa, só o botão.'],
+      ['Nenhuma\n', 'RN01\n'],
+      ['Nenhum.', 'Nenhum dado novo, mas a permissão muda.'],
+      ['Nenhuma tela.', '[SEM DESIGN]'],
+      ['## Dados', '## Outra'],
+    ] as const) {
+      expect(tecnica).toContain(frase)
+      expect(apagar(tecnica.replace(frase, outra)).erro).toContain('/spec reabrir 002')
+    }
+  })
+
   it('check-dependencias: pacote novo exige ADR; troca de versão não', () => {
     repo.gravar('package.json', '{"dependencies":{"react":"2"}}')
     expect(conferir('check-dependencias').codigo).toBe(0)
@@ -106,6 +243,15 @@ describe('checks do pre-commit e do CI', () => {
 
     repo.git('reset', '-q', '--soft', 'main')
     repo.gravar('doc/tecnico/adr/0002-zod.md', ADR)
+    expect(conferir('check-dependencias').codigo).toBe(0)
+
+    repo.git('reset', '-q', '--hard', 'main')
+    repo.gravar('.projeto.json', PROJETO_TEMPLATE)
+    repo.gravar('package.json', '{"dependencies":{"react":"1","zod":"4"}}')
+    expect(conferir('check-dependencias').erro).toContain(CHANGELOG)
+
+    repo.git('reset', '-q', '--soft', 'main')
+    repo.gravar(CHANGELOG, '# Changelog\n\n## [Não lançado]\n\n- zod\n')
     expect(conferir('check-dependencias').codigo).toBe(0)
   })
 

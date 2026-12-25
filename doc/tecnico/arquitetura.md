@@ -62,7 +62,8 @@ Falha de envio não limpa o que a pessoa digitou.
 - Esconder um botão é conveniência, não segurança. Quem autoriza é o servidor ou o banco.
 - Mutation que altera valor derivado invalida todos os domínios que o leem.
 <!-- modulo:supabase -->
-- O `proxy.ts` renova a sessão e redireciona. Ele não autoriza: quem autoriza é a RLS.
+- O `updateSession` de `@supabase/session.ts`, chamado pelo `proxy.ts`, renova a sessão e
+  redireciona. Ele não autoriza: quem autoriza é a RLS.
 - Função SQL é `security invoker`. Cada `security definer` é registrada abaixo, com o motivo.
 
 ### Funções `security definer`

@@ -59,6 +59,10 @@ export function invalidateAfterOrderWrite(queryClient: QueryClient): void {
 A régua: derrube o que a escrita tornou falso, e só isso. Ao apagar o item que está aberto, invalide
 as listas, não o detalhe: a busca do detalhe voltaria vazia e levaria a um 404 antes da navegação.
 
+Sem internet, a mutation falha na hora: `networkMode: 'always'` já é o padrão em `getQueryClient()`, não
+repita na tela. A busca segue pausada até a rede voltar. A tela decide algo só depois de conferir no
+servidor, como oferecer "Remover"? Ponha `networkMode: 'always'` também nessa query.
+
 Quando a mutation devolve exatamente o que a query guarda (sessão depois do login), grave com
 `setQueryData` em vez de invalidar.
 

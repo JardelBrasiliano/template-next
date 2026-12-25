@@ -3,7 +3,9 @@ name: revisar-codigo
 description: Revisão profunda de um arquivo por vez, com relatório e o porquê de cada achado. Use quando pedirem para revisar ou melhorar um arquivo específico. Não use para o diff inteiro da branch (é /auditar) nem para escrever funcionalidade.
 argument-hint: "<arquivo>"
 context: fork
+agent: revisor
 background: false
+model: opus
 ---
 
 # revisar-codigo

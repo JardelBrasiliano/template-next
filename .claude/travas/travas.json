@@ -9,7 +9,7 @@
     "registro": "doc/produto/decisoes.md",
     "skills": ["briefing"]
   },
-  "specs": "^doc/specs/\\d{3}-[^/]+/spec\\.md$",
+  "specs": "^doc/specs/(concluidas/)?\\d{3}-[^/]+/spec\\.md$",
   "contexto": {
     "caminhos": [".claude/", ".mcp.json", "CLAUDE.md"],
     "skills": ["contexto", "configurar"],
@@ -21,6 +21,7 @@
     "^features/[a-z0-9-]+(/[A-Z]\\w*)?(/_components(/[A-Z]\\w*)?|/_hooks)?$",
     "^components/[A-Z]\\w*(/_components/[A-Z]\\w*)?$",
     "^services/[a-z0-9-]+$",
+    "^@analytics(/[A-Z]\\w*)?$",
     "^@design-system(/tokens|/(atoms|molecules|organisms|templates)(/[A-Z]\\w*)?)?$",
     "^providers/[A-Z]\\w*$",
     "^(hooks|utils|constants)$"

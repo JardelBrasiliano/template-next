@@ -6,9 +6,9 @@ Percorra todos. Cada sinal tem a correção que se propõe.
 | --- | --- | --- |
 | Público "todo mundo" | o perfil não exclui ninguém | a primeira pessoa concreta, e quem não é público |
 | Solução sem problema | a descrição só fala de telas | voltar à pergunta "o que fazem hoje?" |
-| KPI de vaidade | visitas, downloads, cadastros | uso repetido ou tarefa concluída |
-| KPI sem medição | ninguém sabe de onde sai o número | a consulta ou a ferramenta, ou outro KPI |
-| Meta sem prazo ou sem número | "crescer", "melhorar" | valor, data e linha de base |
+| Objetivo misturado | quer receita, uso e portfólio com o mesmo peso | um principal, que decide o corte |
+| Receita sem caminho | o objetivo é receita, e não se diz quem paga nem como | a cobrança mais simples que funciona, ainda que à mão |
+| Número de vaidade | o dono quis um número e escolheu visitas, downloads ou cadastros | quantas pessoas fazem a ação principal, ou pagam |
 | Escopo inchado | mais de 5 specs, ou spec que não cabe numa sessão | cortar até 5 specs pequenas; o resto vai para o roadmap com gatilho |
 | Sem valor no primeiro uso | a pessoa precisa cadastrar muito antes de ganhar algo | dado de exemplo, importação ou outro começo |
 | Depende de massa crítica | só serve se muita gente já usar | um valor que uma pessoa sozinha já tenha |
