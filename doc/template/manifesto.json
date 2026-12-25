@@ -1,7 +1,8 @@
 {
-  "descricao": "Dono de cada arquivo na atualização do template. Vale a primeira regra que casa. O que não casa é do projeto e não muda. Em template, mudança chega por merge de 3 vias. Em semente, o arquivo só é criado se for novo. Em relatorio, a diferença é listada para aplicar à mão. Em projeto, nada muda.",
+  "descricao": "Dono de cada arquivo na atualização do template. Vale a primeira regra que casa. O que não casa é do projeto e não muda. Em template, mudança chega por merge de 3 vias. Em semente, a mudança só chega ao arquivo que o projeto nunca alterou. Em relatorio, a diferença é listada para aplicar à mão. Em projeto, nada muda.",
   "regras": [
     ["projeto", ".projeto.json"],
+    ["projeto", "PROGRESS.md"],
     ["projeto", ".claude/estado/**"],
     ["projeto", ".claude/settings.local.json"],
     ["projeto", ".husky/_/**"],
@@ -12,7 +13,7 @@
     ["template", "doc/tecnico/adr/0000-modelo.md"],
     ["projeto", "doc/tecnico/adr/**"],
     ["projeto", "supabase/migrations/**"],
-    ["semente", "src/@supabase/database.types.ts"],
+    ["projeto", "src/@supabase/database.types.ts"],
 
     ["relatorio", "package.json"],
     ["relatorio", "pnpm-lock.yaml"],
@@ -59,7 +60,6 @@
     ["template", "supabase/tests/database/rls_em_todas.test.sql"],
 
     ["semente", "README.md"],
-    ["semente", "PROGRESS.md"],
     ["semente", "LICENSE"],
     ["semente", "doc/**"],
     ["semente", "src/**"],
