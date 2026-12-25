@@ -7,6 +7,8 @@
 
 ## Últimas entregas
 
+- 2026-12-24: plano e spec técnica temporários (branch `refactor/spec-e-plano-temporarios`). Concluir apaga
+  o `plano.md`, e a spec só técnica sai inteira. `pnpm template:atualizar` limpa os planos já concluídos.
 - 2026-12-24: estrutura do template (branch `refactor/estrutura-template`). Template sem ADR, com o
   porquê em `doc/template/CHANGELOG.md`; spec concluída em `doc/specs/concluidas/`;
   `pnpm template:atualizar` com manifesto e merge de 3 vias; hook `pre-push` contra push para o template.
