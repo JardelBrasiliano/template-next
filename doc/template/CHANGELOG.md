@@ -12,6 +12,18 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 ## [Não lançado]
 
+## [1.0.1] - 2026-12-25
+
+### Corrigido
+
+- `pnpm template:atualizar` troca, ou apaga, o arquivo `semente` que o projeto nunca alterou. Antes a
+  versão velha ficava ao lado da nova: um projeto anterior à 1.0.0 terminava com `app/page.tsx` e
+  `app/(publico)/page.tsx`, e o build quebrava. Semente alterada pelo projeto continua como está, e o
+  relatório avisa que o template também mudou.
+- O atualizador acusa `CONFLITO` quando dois arquivos de `src/app` atendem a mesma rota.
+- `PROGRESS.md` e os tipos gerados do banco passam a ser do projeto no manifesto. O primeiro levaria o
+  histórico do template, e os tipos saem do banco de cada projeto.
+
 ## [1.0.0] - 2026-12-24
 
 ### Adicionado
