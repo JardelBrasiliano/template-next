@@ -116,6 +116,8 @@ describe.runIf(ehTemplate)('configurar', () => {
 
     expect(ler('supabase/config.jsonc')).toContain('"project_id": "meu-app"')
     expect(ler('src/constants/site.ts')).toContain("'meu-app'")
+    expect(ler('README.md')).toMatch(/^# meu-app\n/)
+    expect(ler('README.md')).toContain('--template JardelBrasiliano/template-next')
     expect(ler('src/env.ts')).toContain('modulo:supabase')
   })
 
