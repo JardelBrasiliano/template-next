@@ -12,6 +12,8 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 ## [Não lançado]
 
+## [1.0.2] - 2026-12-25
+
 ### Corrigido
 
 - A `LICENSE` leva o titular do template, no lugar de `[ANO] [NOME]`. No projeto novo, o `/configurar`
