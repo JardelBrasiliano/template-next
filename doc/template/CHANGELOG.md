@@ -12,6 +12,8 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 ## [Não lançado]
 
+## [1.0.0] - 2026-12-24
+
 ### Adicionado
 
 - Este changelog, como o registro das decisões do template.
