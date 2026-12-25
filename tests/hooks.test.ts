@@ -381,6 +381,12 @@ describe('parada depois de fechar a spec', () => {
     bloqueia(agente('s1'), '/ajustes 001')
   })
 
+  it('manda para o /spec quando a spec técnica já saiu do repositório', () => {
+    fechar('node .claude/skills/implementar/scripts/marcar-status.mjs 777 concluída', 's7')
+
+    bloqueia(agente('s7'), '/clear e depois /spec <o que mudar>')
+  })
+
   it('recusa agente e avisa o pedido só na sessão que fechou', () => {
     fechar('node .claude/skills/ajustes/scripts/ajustes.mjs 002 --feita 1')
 

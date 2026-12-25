@@ -57,6 +57,32 @@ const PLANO = `# Plano 901. Pedidos
 Nenhum.
 `
 
+const PLANO_FEITO = PLANO.replace('[ ]', '[x]')
+const TECNICA = `---
+numero: 920
+nome: tecnica
+status: aprovada
+---
+
+# 920. Técnica
+
+## Comportamento
+
+Nada muda para a pessoa.
+
+## Regras de negócio
+
+Nenhuma
+
+## Dados
+
+Nenhum
+
+## Telas de referência
+
+Nenhuma tela
+`
+
 const bloco = (...args: string[]): Saida => repo.node(`${SCRIPTS}/bloco.mjs`, args)
 const marcar = (...args: string[]): Saida => repo.node(`${SCRIPTS}/marcar-status.mjs`, args)
 const situacao = (): { pendentes: string[]; problemas: string[] } =>
@@ -353,10 +379,13 @@ describe('specs concluídas', () => {
       specs: { spec: string; status: string }[]
     }
 
-  it('o /ajustes acha os arquivos da concluída, sem os das specs seguintes', () => {
+  it('o /ajustes acha os arquivos da concluída, sem os das outras specs', () => {
     repo.gravar('doc/specs/906-ajustada/spec.md', spec('aprovada', TELAS))
-    repo.gravar('doc/specs/906-ajustada/plano.md', PLANO)
     repo.commit('docs(specs): spec 906')
+    repo.gravar('src/features/anterior/index.ts', 'x')
+    repo.commit('feat: spec que veio antes na fila')
+    repo.gravar('doc/specs/906-ajustada/plano.md', PLANO_FEITO)
+    repo.commit('docs(specs): plano 906')
     repo.gravar('src/features/ajustada/index.ts', 'x')
     repo.commit('feat: tarefa da 906')
     expect(marcar('906', 'concluída').codigo).toBe(0)
@@ -376,11 +405,12 @@ describe('specs concluídas', () => {
 
     expect(texto).toContain('src/features/ajustada/index.ts')
     expect(texto).not.toContain('src/features/seguinte/index.ts')
+    expect(texto).not.toContain('src/features/anterior/index.ts')
   })
 
-  it('concluir move a pasta para concluidas/, e reabrir a traz de volta', () => {
+  it('concluir apaga o plano e move a spec, e reabrir traz os dois de volta', () => {
     repo.gravar('doc/specs/905-fim/spec.md', spec('aprovada', TELAS))
-    repo.gravar('doc/specs/905-fim/plano.md', PLANO)
+    repo.gravar('doc/specs/905-fim/plano.md', PLANO_FEITO)
     repo.commit('docs(specs): spec 905')
 
     expect(marcar('905', 'concluída').codigo).toBe(0)
@@ -388,13 +418,46 @@ describe('specs concluídas', () => {
     expect(
       readFileSync(join(repo.pasta, 'doc/specs/concluidas/905-fim/spec.md'), 'utf8'),
     ).toContain('status: concluída')
-    expect(existe('doc/specs/concluidas/905-fim/plano.md')).toBe(true)
+    expect(existe('doc/specs/concluidas/905-fim/plano.md')).toBe(false)
 
     expect(marcar('905', 'rascunho', '--motivo=faltou o vazio').codigo).toBe(0)
     expect(existe('doc/specs/concluidas/905-fim')).toBe(false)
     expect(readFileSync(join(repo.pasta, 'doc/specs/905-fim/spec.md'), 'utf8')).toContain(
       'reaberta. faltou o vazio',
     )
+    expect(readFileSync(join(repo.pasta, 'doc/specs/905-fim/plano.md'), 'utf8')).toBe(PLANO_FEITO)
+  })
+
+  it('reabrir acha o plano que nasceu e saiu numa branch já mesclada', () => {
+    const base = repo.git('branch', '--show-current').trim()
+    repo.commit('chore: antes da branch')
+    repo.git('switch', '-q', '-c', 'feat/907')
+    repo.gravar('doc/specs/907-mesclada/spec.md', spec('aprovada', TELAS))
+    repo.gravar('doc/specs/907-mesclada/plano.md', PLANO_FEITO)
+    repo.commit('docs(specs): spec 907')
+    expect(marcar('907', 'concluída').codigo).toBe(0)
+    repo.commit('chore: fecha a 907')
+    repo.git('switch', '-q', base)
+    repo.git('merge', '-q', '--no-ff', '-m', 'merge', 'feat/907')
+
+    expect(marcar('907', 'rascunho', '--motivo=x').texto).toContain('o plano voltou do git')
+    expect(readFileSync(join(repo.pasta, 'doc/specs/907-mesclada/plano.md'), 'utf8')).toBe(
+      PLANO_FEITO,
+    )
+  })
+
+  it('recusa concluir com tarefa por fazer ou arquivo sem commit, e não apaga nada', () => {
+    const pasta = 'doc/specs/908-aberta'
+    repo.gravar(`${pasta}/spec.md`, spec('aprovada', TELAS))
+    repo.gravar(`${pasta}/plano.md`, PLANO)
+    repo.commit('docs(specs): spec 908')
+    expect(marcar('908', 'concluída').erro).toContain('tarefa por fazer: 2')
+
+    repo.gravar(`${pasta}/plano.md`, PLANO_FEITO)
+    expect(marcar('908', 'concluída').erro).toContain('sem commit')
+
+    expect(existe(`${pasta}/plano.md`)).toBe(true)
+    expect(readFileSync(join(repo.pasta, pasta, 'spec.md'), 'utf8')).toContain('status: aprovada')
   })
 
   it('o número da spec nova conta as concluídas, e o nome não se repete', () => {
@@ -409,6 +472,49 @@ describe('specs concluídas', () => {
   it('o /retomar conta a concluída das duas pastas', () => {
     // 904 está concluída na raiz, escrita à mão; 906 e 909, em concluidas/.
     expect(repo.node('.claude/skills/retomar/scripts/resumo.mjs').texto).toContain('3 concluída')
+  })
+})
+
+describe('spec técnica', () => {
+  const pasta = 'doc/specs/920-tecnica'
+  const existe = (rel: string): boolean => existsSync(join(repo.pasta, rel))
+  const comecar = (): void => {
+    repo.gravar(`${pasta}/spec.md`, TECNICA)
+    repo.gravar(`${pasta}/plano.md`, PLANO_FEITO)
+    repo.commit('docs(specs): spec 920')
+  }
+
+  it('fica quando é do MVP', () => {
+    repo.gravar('doc/produto/mvp.md', '| 1 | 920-tecnica | base |\n')
+    comecar()
+
+    expect(marcar('920', 'concluída').codigo).toBe(0)
+    expect(existe('doc/specs/concluidas/920-tecnica/spec.md')).toBe(true)
+
+    repo.git('rm', '-rqf', 'doc/specs/concluidas/920-tecnica', 'doc/produto/mvp.md')
+    repo.commit('chore: limpa')
+  })
+
+  it('sai inteira ao concluir, e o número dela não se repete', () => {
+    comecar()
+    expect(marcar('920', 'concluída').texto).toContain('saiu do repositório')
+    repo.commit('refactor: fecha a 920')
+
+    expect(existe(pasta)).toBe(false)
+    expect(existe('doc/specs/concluidas/920-tecnica')).toBe(false)
+    expect(repo.node('.claude/skills/ajustes/scripts/ajustes.mjs', ['920']).erro).toContain(
+      'com /spec',
+    )
+
+    const nova = repo.node('.claude/skills/briefing/scripts/nova-spec.mjs', ['depois', 'Depois'])
+    expect(nova.texto).toContain('doc/specs/921-depois/spec.md')
+    expect(existe('doc/specs/921-depois/plano.md')).toBe(false)
+  })
+
+  it('a aprovação avisa que ela sai', () => {
+    repo.gravar(`${pasta}/spec.md`, TECNICA.replace('aprovada', 'rascunho'))
+
+    expect(marcar('920', 'aprovada').texto).toContain('sai do repositório ao concluir')
   })
 })
 

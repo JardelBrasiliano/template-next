@@ -190,6 +190,12 @@ function diferencasDoPacote(base, novo, local) {
   return linhas
 }
 
+/** @param {string} spec caminho de uma spec.md */
+const concluida = (spec) =>
+  existsSync(spec) &&
+  /^status:\s*(.+)$/m.exec(readFileSync(spec, 'utf8'))?.[1].trim().normalize('NFC') ===
+    'concluída'.normalize('NFC')
+
 /**
  * Leva para doc/specs/concluidas/ a spec concluída que ficou em doc/specs/, de antes da pasta.
  * @param {string} raiz
@@ -198,12 +204,9 @@ function diferencasDoPacote(base, novo, local) {
 function moverSpecsConcluidas(raiz, simular) {
   const pasta = join(raiz, 'doc/specs')
   if (!existsSync(pasta)) return []
-  const movidas = readdirSync(pasta).filter((nome) => {
-    const spec = join(pasta, nome, 'spec.md')
-    if (!/^\d{3}-/.test(nome) || !existsSync(spec)) return false
-    const status = /^status:\s*(.+)$/m.exec(readFileSync(spec, 'utf8'))?.[1].trim().normalize('NFC')
-    return status === 'concluída'.normalize('NFC')
-  })
+  const movidas = readdirSync(pasta).filter(
+    (nome) => /^\d{3}-/.test(nome) && concluida(join(pasta, nome, 'spec.md')),
+  )
   if (!simular && movidas.length > 0) {
     mkdirSync(join(pasta, 'concluidas'), { recursive: true })
     for (const nome of movidas) {
@@ -213,12 +216,34 @@ function moverSpecsConcluidas(raiz, simular) {
   return movidas
 }
 
+/**
+ * Apaga o plano.md das specs concluídas; o das abertas fica. Olha as duas pastas porque, na
+ * simulação, a spec ainda não foi movida. Só o que está no git sai: o histórico é a única cópia.
+ * @param {string} raiz
+ * @param {boolean} simular
+ */
+function apagarPlanosConcluidos(raiz, simular) {
+  const planos = git(['ls-files', '-z', '--', 'doc/specs'], { cwd: raiz })
+    .split('\0')
+    .filter((rel) => /^doc\/specs\/(concluidas\/)?\d{3}-[^/]+\/plano\.md$/.test(rel))
+    .filter((rel) => concluida(join(raiz, dirname(rel), 'spec.md')))
+  // -f: o git recusa apagar o que o git mv acabou de mover. Nada se perde, porque o atualizador não
+  // roda com arquivo sem commit.
+  if (!simular && planos.length > 0) git(['rm', '-qf', '--', ...planos], { cwd: raiz })
+  return planos.map((rel) => rel.split('/').at(-2) ?? rel)
+}
+
 /** Passos que a troca de arquivos não resolve. Rodam quando base < versao <= destino. */
 const MIGRACOES = [
   {
     versao: '1.0.0',
     descricao: 'spec concluída vai para doc/specs/concluidas/',
     aplicar: moverSpecsConcluidas,
+  },
+  {
+    versao: '1.0.0',
+    descricao: 'plano.md de spec concluída sai do repositório',
+    aplicar: apagarPlanosConcluidos,
   },
 ]
 

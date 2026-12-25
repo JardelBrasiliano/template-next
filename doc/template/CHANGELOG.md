@@ -29,7 +29,7 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 - `pnpm mvp:limpar`: com todas as specs do MVP concluídas, lista os arquivos do MVP, os textos que o citam
   e o código sem uso (`knip`, sem virar dependência). Com `--aplicar`, apaga `mvp.md` e `prompt-mvp.md`,
   passa a lista "Feito à mão" para o roadmap e registra em `decisoes.md`. O `/implementar` e o início da
-  sessão lembram enquanto a limpeza não for feita. Spec e plano ficam, porque o `/ajustes` lê os dois.
+  sessão lembram enquanto a limpeza não for feita. As specs ficam, porque o `/ajustes` as lê.
 - A trava de segredos recusa chave colada em qualquer arquivo de texto: pagamento, banco, IA, e-mail,
   nuvem, GitHub e chave privada. Os formatos estão em `scripts/travas/segredos.mjs`. Antes só olhava o
   nome das variáveis `NEXT_PUBLIC_`. A mensagem diz o tipo e a linha, nunca o valor.
@@ -53,6 +53,11 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 
 - Spec concluída vai para `doc/specs/concluidas/NNN-nome/`, e reabrir a traz de volta. Quem move é
   o `marcar-status.mjs`. A numeração e a trava de spec congelada olham as duas pastas.
+- Concluir a spec apaga o `plano.md`, e a spec só técnica sai inteira, a não ser que o `mvp.md` a cite. O
+  `marcar-status.mjs` recusa concluir com tarefa por fazer ou com arquivo da pasta sem commit. Reabrir traz
+  o plano do histórico, e o número de spec apagada não se repete. Em projeto existente, o
+  `pnpm template:atualizar` apaga o plano das specs já concluídas; o das abertas fica.
+- O `/auditar` aceita, no template, a entrada neste arquivo no lugar da ADR.
 - Sem internet, a gravação falha na hora e a tela mostra o erro: `getQueryClient()` liga
   `networkMode: 'always'` nas mutations. Antes ela ficava pausada em "Salvando" e saía sozinha quando a
   rede voltava. Projeto existente pode tirar o `networkMode` repetido nas telas. Quem conta com o envio
@@ -112,6 +117,20 @@ Como atualizar o projeto e como lançar uma versão: `doc/template/README.md`.
 - **Descartado:** `git remote` com merge da tag, porque o histórico não é comum e o merge traria de
   volta o que o `/configurar` apagou. Só CHANGELOG e guia, porque ninguém aplica à mão dezenas de
   arquivos. Atualizar `package.json` sozinho, porque dependência nova pede avaliação do dono.
+
+#### O plano e a spec técnica saem do repositório ao concluir
+
+- **Contexto:** cada entrega deixava um `plano.md` que ninguém lia de novo, e spec de tarefa interna se
+  misturava com a que descreve o produto.
+- **Decisão:** o plano fica no git enquanto a spec está aberta e é apagado ao concluir. Fica a spec que muda
+  algo que a pessoa vê, regra, dado ou permissão. A técnica é reconhecida por quatro frases exatas do modelo
+  ("Nada muda para a pessoa.", "Nenhuma", "Nenhum" e "Nenhuma tela"); na dúvida, a spec fica.
+- **Consequência:** o histórico do git é a única cópia do que saiu. Com squash no merge, o plano some
+  também do histórico: reabrir pede `/plano`, e o número de uma spec técnica pode se repetir. Spec técnica
+  apagada não reabre.
+- **Descartado:** plano em `.trabalho/`, fora do git, porque se perde ao trocar de máquina ou limpar a
+  pasta, e o `/ajustes` e o `/spec reabrir` dependem dele no histórico. Plano em `.claude/estado/planos/`, porque a
+  trava de arquivos recusa a escrita ali e o Claude Code protege a pasta `.claude/`.
 
 #### Confere a tela pronta com o design no navegador (era a ADR 0001)
 

@@ -14,14 +14,15 @@ O que muda para a pessoa, em 2 frases.
 ## Comportamento
 
 O que ela vê e faz, passo a passo. Inclua o caminho feliz, o vazio, o erro e quem não tem permissão.
+Tarefa técnica: comece por "Nada muda para a pessoa." e diga o que muda no código.
 
 ## Regras de negócio
 
-RNxx citadas de `doc/produto/produto.md`, com os valores exatos.
+RNxx citadas de `doc/produto/produto.md`, com os valores exatos. "Nenhuma" se não toca em regra.
 
 ## Dados
 
-O que é lido e gravado, com nome e formato. "Nenhum" se não mexe em dado.
+O que é lido e gravado, com nome e formato. "Nenhum" se dado e permissão não mudam.
 
 ## Telas de referência
 

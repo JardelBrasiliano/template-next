@@ -3,7 +3,7 @@
 //   pnpm mvp:limpar --aplicar     apaga, depois do ok do dono
 //   pnpm mvp:limpar --sem-knip    não procura código sem uso (o knip vem da rede)
 //
-// A spec concluída e o plano dela ficam: o /ajustes e o /spec reabrir leem os dois.
+// A spec concluída fica: o /ajustes e o /spec reabrir leem dela. O plano já saiu ao concluir.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

@@ -1,7 +1,8 @@
 // Spec aprovada é congelada: só muda o status, ou o texto com entrada nova na seção "Histórico".
 // Spec que muda de pasta (para doc/specs/concluidas/ e de volta) é conferida no lugar novo.
+// A spec técnica pode ser apagada: ela sai do repositório ao concluir, e o git guarda o texto.
 import { executar } from './nucleo.mjs'
-import { statusSpec } from './regras.mjs'
+import { specTecnica, statusSpec } from './regras.mjs'
 
 const pastaDaSpec = (/** @type {string} */ caminho) => /\d{3}-[^/]+\/spec\.md$/.exec(caminho)?.[0]
 const semStatus = (/** @type {string} */ texto) => texto.replace(/^status:.*$/m, '')
@@ -24,6 +25,7 @@ export function conferir({ alterados, antes, depois }, travas) {
       if (velha === null || statusSpec(velha) === 'rascunho') return []
       const destino = status === 'D' ? novas.get(pastaDaSpec(caminho)) : undefined
       const nova = depois(destino ?? caminho)
+      if (nova === null && specTecnica(velha)) return []
       if (nova !== null) {
         if (semStatus(nova) === semStatus(velha)) return []
         const registradas = new Set(historico(velha))

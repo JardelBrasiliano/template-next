@@ -110,6 +110,33 @@ export function statusSpec(texto) {
   return /^---\n[\s\S]*?^status:\s*(.+?)\s*$[\s\S]*?^---$/m.exec(texto)?.[1] ?? ''
 }
 
+/** O que a spec técnica escreve em cada seção. Só "Comportamento" aceita texto depois da frase. */
+const NADA_MUDA = /** @type {const} */ ([
+  ['Comportamento', /^Nada muda para a pessoa(\.|$)/],
+  ['Regras de negócio', /^Nenhuma\.?$/],
+  ['Dados', /^Nenhum\.?$/],
+  ['Telas de referência', /^Nenhuma tela\.?$/],
+])
+
+/**
+ * Spec técnica: declara que não muda comportamento, regra, dado, permissão nem tela. Ela sai do
+ * repositório ao concluir. Seção que falta ou diz outra coisa faz a spec ficar: o erro barato é guardar.
+ * @param {string} texto
+ */
+export function specTecnica(texto) {
+  const secoes = new Map(
+    texto
+      .normalize('NFC')
+      .split(/^## /m)
+      .slice(1)
+      .map((secao) => {
+        const [titulo = '', ...linhas] = secao.split('\n')
+        return [titulo.trim(), linhas.join('\n').trim()]
+      }),
+  )
+  return NADA_MUDA.every(([titulo, frase]) => frase.test(secoes.get(titulo) ?? ''))
+}
+
 /**
  * Edição de ADR: a aceita só pode virar "Substituída por NNNN", e nada mais nela muda.
  * A substituída continua congelada: ela conta por que a regra já foi outra.

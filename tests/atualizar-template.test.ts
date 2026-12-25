@@ -155,6 +155,15 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     appendFileSync(join(produto, 'doc/tecnico/deploy.md'), '\nLinha do projeto.\n')
     trocarTitulo(produto, 'doc/tecnico/arquitetura.md', 'Arquitetura do projeto')
     gravar(produto, 'doc/specs/003-antiga/spec.md', '---\nstatus: concluída\n---\n\n# Antiga\n')
+    gravar(produto, 'doc/specs/003-antiga/plano.md', '# Plano 003\n')
+    gravar(
+      produto,
+      'doc/specs/concluidas/002-movida/spec.md',
+      '---\nstatus: concluída\n---\n\n# Movida\n',
+    )
+    gravar(produto, 'doc/specs/concluidas/002-movida/plano.md', '# Plano 002\n')
+    gravar(produto, 'doc/specs/004-aberta/spec.md', '---\nstatus: aprovada\n---\n\n# Aberta\n')
+    gravar(produto, 'doc/specs/004-aberta/plano.md', '# Plano 004\n')
     commitar(produto, 'chore: configura o projeto')
     commitDoProjeto = git(produto, 'rev-parse', 'HEAD').trim()
     git(produto, 'switch', '-q', '-c', 'chore/atualiza')
@@ -216,6 +225,7 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     expect(texto).toContain('Novidade da 1.1.')
     // A migração das specs é da 1.0.0, e o projeto já nasceu nela.
     expect(existe(produto, 'doc/specs/003-antiga/spec.md')).toBe(true)
+    expect(existe(produto, 'doc/specs/003-antiga/plano.md')).toBe(true)
     expect(JSON.parse(ler(produto, '.projeto.json'))).toMatchObject({
       nome: 'meu-app',
       template: { origem: modelo, versao: '1.1.0' },
@@ -231,6 +241,21 @@ describe.runIf(ehTemplate)('template:atualizar', () => {
     expect(texto).toContain('migração')
     expect(existe(produto, 'doc/specs/concluidas/003-antiga/spec.md')).toBe(true)
     expect(existe(produto, 'doc/specs/003-antiga')).toBe(false)
+  }, 60_000)
+
+  it('a migração apaga só o plano das concluídas, e a simulação lista sem apagar', () => {
+    const linha = /plano\.md de spec concluída sai do repositório \((.+)\)/
+
+    const simulado = atualizar(produto, `--base=${commitDaV1}`, '--dry-run').texto
+    expect(linha.exec(simulado)?.[1]?.split(', ').sort()).toEqual(['002-movida', '003-antiga'])
+    expect(git(produto, 'status', '--porcelain')).toBe('')
+
+    const { texto } = atualizar(produto, `--base=${commitDaV1}`)
+    expect(linha.exec(texto)?.[1]?.split(', ').sort()).toEqual(['002-movida', '003-antiga'])
+    expect(existe(produto, 'doc/specs/concluidas/002-movida/spec.md')).toBe(true)
+    expect(existe(produto, 'doc/specs/concluidas/002-movida/plano.md')).toBe(false)
+    expect(existe(produto, 'doc/specs/concluidas/003-antiga/plano.md')).toBe(false)
+    expect(existe(produto, 'doc/specs/004-aberta/plano.md')).toBe(true)
   }, 60_000)
 
   it('todo arquivo do template tem regra no manifesto, até os de módulo guardado', () => {
