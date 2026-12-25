@@ -7,7 +7,7 @@
 
 ## Últimas entregas
 
-- 2026-12-25: preparo para tornar o repositório público (branch `fix/licenca-e-readme`). `LICENSE` com
+- 2026-12-25: versão 1.0.2, para tornar o repositório público (branch `fix/licenca-e-readme`). `LICENSE` com
   titular, `README.md` com o nome do template e `/configurar` ajustado aos dois.
 - 2026-12-25: versão 1.0.1 (branch `fix/atualizador-sementes`). O `pnpm template:atualizar` troca a semente
   que o projeto nunca alterou e acusa duas páginas para a mesma rota.
