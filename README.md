@@ -1,13 +1,14 @@
-# [NOME_DO_PROJETO]
+# template-next
 
 Template Next.js com Panda CSS e engenharia de contexto para o Claude Code: da ideia ao MVP, com
 planos, testes e travas.
 
 ## Comece aqui (projeto novo)
 
-Precisa de Node 22 ou mais novo, pnpm, `gh` e Claude Code. Docker, para o banco local. <!-- linha:supabase -->
+Precisa de Node 22.12 ou mais novo, pnpm, `gh` e Claude Code.
+Para o banco local, também de Docker. <!-- linha:supabase -->
 
-1. `gh repo create meu-app --template <usuario>/template-next --private --clone`
+1. `gh repo create meu-app --template JardelBrasiliano/template-next --private --clone`
 2. `cd meu-app && pnpm install && claude`
 3. `/briefing`: descreva a ideia, mande prints e links, responda às perguntas.
 4. `/configurar`: aplica o que o briefing decidiu.
@@ -98,4 +99,7 @@ Cada uma bloqueia e diz o caminho certo: no Claude Code, no commit e no PR.
 Veja `doc/tecnico/deploy.md`. Antes do primeiro deploy de produção, siga o checklist de
 `doc/tecnico/lancamento.md`: marcadores, HTTPS, WAF, Search Console e páginas legais.
 
-Este projeto não recebe atualizações do template: depois de criado, segue sozinho.
+## Atualização
+
+O projeto criado a partir do template não se atualiza sozinho. Para trazer uma versão nova, rode
+`pnpm template:atualizar`. O passo a passo está em `doc/template/README.md`.

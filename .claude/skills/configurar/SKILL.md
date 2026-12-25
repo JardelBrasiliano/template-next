@@ -22,7 +22,8 @@ model: sonnet
 5. Rode sem `--dry-run`. O script instala as dependências e registra a ADR dos módulos.
 6. Rode `pnpm lint`, `pnpm typecheck` e `pnpm test`. Falhou? Corrija antes de seguir. Só ligou ou desligou
    um módulo num projeto em andamento? Faça o commit `chore: liga o módulo <nome>` e pare aqui.
-7. `LICENSE`: pergunte o nome do titular e troque `[NOME]` e `[ANO]`.
+7. `LICENSE`: pergunte o nome do titular e acrescente `Copyright (c) <ano> <titular>` abaixo da linha do
+   template, que fica: a MIT exige. Titular igual? Não mude.
 8. Atualize `PROGRESS.md`: fase "MVP em construção", próximo passo
    "/clear e digitar /implementar mvp". Rode `sai configurar`.
 9. Commit: `chore: configura o projeto`. Diga o próximo passo.
