@@ -1,4 +1,5 @@
 // Leitura comum das specs, usada pelos scripts de implementar, plano, ajustes e retomar.
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 
@@ -12,10 +13,34 @@ export function listarSpecs() {
   return ['doc/specs', CONCLUIDAS].flatMap((base) =>
     existsSync(base)
       ? readdirSync(base)
-          .filter((nome) => /^\d{3}-/.test(nome))
+          .filter((nome) => /^\d{3}-/.test(nome) && existsSync(`${base}/${nome}/spec.md`))
           .map((nome) => ({ nome, numero: nome.slice(0, 3), pasta: `${base}/${nome}` }))
       : [],
   )
+}
+
+/** Saída do git, ou texto vazio quando ele falha. */
+export function git(...args) {
+  try {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    })
+  } catch {
+    return ''
+  }
+}
+
+/** O número da próxima spec. Conta também a técnica, que saiu ao concluir e só está no histórico. */
+export function proximoNumero() {
+  // --full-history: sem ele, o git pula a branch em que o arquivo nasceu e foi apagado.
+  const log = ['log', '--full-history', '--diff-filter=A', '--format=', '--name-only']
+  const antigas = git(...log, '--', 'doc/specs').matchAll(
+    /^doc\/specs\/(?:concluidas\/)?(\d{3})-/gm,
+  )
+  const numeros = [...listarSpecs().map(({ numero }) => numero), ...[...antigas].map(([, n]) => n)]
+  return String(Math.max(0, ...numeros.map(Number)) + 1).padStart(3, '0')
 }
 
 export function acharSpec(numero) {

@@ -18,6 +18,9 @@ Não junte outras. Voltou pela metade, no limite de turnos? `SendMessage` ao mes
 `bloco.mjs NNN` lista `problemas`: tamanho, número de tarefas, critério sem tarefa, imagem que não existe.
 Devolva a lista ao `planejador` uma vez só. Sobrou só tamanho? Siga assim mesmo.
 
+Plano feito aqui? Commit `docs(specs): adiciona plano NNN` antes da primeira tarefa: concluir exige o plano
+no git.
+
 **Plano antigo, com mais de 5 tarefas:** siga os `grupos` e não refaça o plano.
 
 **Plano com até 2 tarefas simples:** faça na própria sessão, com o mesmo pacote.

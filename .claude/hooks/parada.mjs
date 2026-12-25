@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { formatar } from '../../scripts/travas/nucleo.mjs'
+import { acharSpec } from '../skills/implementar/scripts/specs.mjs'
 import { lerEntrada, raiz } from './entrada.mjs'
 
 const { hook_event_name: evento, session_id: sessao } = lerEntrada()
@@ -18,7 +19,10 @@ try {
 }
 if (!sessao || fechou?.sessao !== sessao) process.exit(0)
 
-const seguir = `/clear e depois /ajustes ${fechou.spec} <o que mudar>, ou /implementar mvp para a próxima`
+// O specs.mjs lê a partir da pasta atual. A spec técnica sai ao concluir, e o /ajustes não a acharia.
+process.chdir(raiz)
+const ajuste = acharSpec(fechou.spec) ? `/ajustes ${fechou.spec}` : '/spec'
+const seguir = `/clear e depois ${ajuste} <o que mudar>, ou /implementar mvp para a próxima`
 
 if (evento === 'UserPromptSubmit') {
   console.log(

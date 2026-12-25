@@ -17,6 +17,7 @@ Formato: "Dado [estado], quando [ação], então [resultado que se vê]". Cada u
 | Usa cache | é implementação | Dado que voltei à lista em menos de 30 segundos, então ela aparece sem carregamento |
 | Trata erros | quais? | Dado que a rede caiu, quando envio, então leio "Não foi possível salvar. Tente de novo", e o que digitei continua na tela |
 | O usuário não acessa o que não deve | vago e perigoso | Dado o pedido de outra conta, quando abro o endereço dele, então vejo "Pedido não encontrado" |
+| Refatora o cálculo | não diz o que prova | Dado o cálculo em `src/utils/`, quando rodo os testes que já existiam, então todos passam sem mudar o que afirmam |
 
 ## Cubra sempre
 

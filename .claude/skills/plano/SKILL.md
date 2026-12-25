@@ -16,7 +16,8 @@ O plano registra as decisões que o executor não tomaria sozinho. Spec: `$ARGUM
 4. `node .claude/skills/implementar/scripts/bloco.mjs NNN`. Há `problemas`? Devolva ao agente uma vez, com
    a lista. Os que restam, confira com `references/autorrevisao.md`.
 5. Mostre ao dono as tarefas, uma linha cada, e os riscos. **Peça aprovação.** No MVP, a do briefing vale.
-6. Com o sim: commit `docs(specs): adiciona plano NNN`, e sugira `/clear` e `/implementar NNN`.
+6. Com o sim: commit `docs(specs): adiciona plano NNN`, e entregue num bloco para copiar: `/clear` e
+   `/implementar NNN <cuidados que o dono citou>`.
 
 O formato está em `doc/specs/_modelo/plano.md`, o tamanho das tarefas, em `references/granularidade.md`,
 e o que mais escapa das revisões, em `references/falhas-comuns.md`. O pacote do passo 3 já traz os três.
