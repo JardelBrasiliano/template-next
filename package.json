@@ -32,7 +32,7 @@
     "test:db": "supabase test db"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.25",
+    "@hookform/resolvers": "^7.0.29",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
@@ -67,7 +67,7 @@
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
-    "supabase": "^3.7.0",
+    "supabase": "^3.8.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
